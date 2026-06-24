@@ -1,0 +1,30 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@sneat/extension-trackus-contract": [
+        "./libs/extensions/trackus/contract/src/index.ts"
+      ],
+      "@sneat/extension-trackus-shared": [
+        "./libs/extensions/trackus/shared/src/index.ts"
+      ],
+      "@sneat/extension-trackus-internal": [
+        "./libs/extensions/trackus/internal/src/index.ts"
+      ]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

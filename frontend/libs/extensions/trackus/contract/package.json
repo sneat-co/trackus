@@ -1,0 +1,14 @@
+{
+  "name": "@sneat/extension-trackus-contract",
+  "version": "0.0.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@sneat/core": "0.12.1",
+    "@sneat/space-models": "0.12.1",
+    "vitest": "^4.0.9",
+    "@firebase/firestore": "4.14.1"
+  },
+  "sideEffects": false
+}
