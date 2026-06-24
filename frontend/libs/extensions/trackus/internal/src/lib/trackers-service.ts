@@ -1,4 +1,4 @@
-import { Injectable, Injector, NgModule, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { Firestore as AngularFirestore } from '@angular/fire/firestore';
 import { SneatApiService } from '@sneat/api';
 import { ModuleSpaceItemService } from '@sneat/space-services';
@@ -16,8 +16,3 @@ export class TrackersService extends ModuleSpaceItemService<
     super(injector, 'trackus', 'trackers', afs, sneatApiService);
   }
 }
-
-@NgModule({
-  providers: [TrackersService],
-})
-export class TrackersServiceModule {}

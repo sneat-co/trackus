@@ -1,4 +1,4 @@
-import { Injectable, NgModule, inject, Injector } from '@angular/core';
+import { Injectable, inject, Injector } from '@angular/core';
 import { Firestore as AngularFirestore } from '@angular/fire/firestore';
 import { SpaceModuleService } from '@sneat/space-services';
 import { ITrackusSpaceDbo } from '@sneat/extension-trackus-contract';
@@ -11,8 +11,3 @@ export class TrackusSpaceService extends SpaceModuleService<ITrackusSpaceDbo> {
     super(injector, 'trackus', afs);
   }
 }
-
-@NgModule({
-  providers: [TrackusSpaceService],
-})
-export class TrackusSpaceServiceModule {}

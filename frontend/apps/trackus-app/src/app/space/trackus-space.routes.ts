@@ -1,8 +1,5 @@
 import { Route } from '@angular/router';
-import {
-  trackusRoutes,
-  TrackusSpaceMenuComponent,
-} from '@sneat/extension-trackus-shared';
+import { trackusSpaceRoutes as trackusExtensionRoutes } from '@sneat/extension-trackus-shared';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, trackus-only space shell. It provides SpaceComponentBaseParams (which
@@ -16,19 +13,11 @@ export const trackusSpaceRoutes: Route[] = [
     providers: [SpaceComponentBaseParams],
     children: [
       {
-        // trackus-specific side menu (space selector + the space's lists) instead
-        // of the generic SpaceMenuComponent, which hardcodes every sneat-app
-        // extension (Assets, Budget, Contacts, …) — none of which exist here.
-        path: '',
-        component: TrackusSpaceMenuComponent,
-        outlet: 'menu',
-      },
-      {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'lists',
+        redirectTo: 'trackers',
       },
-      ...trackusRoutes,
+      ...trackusExtensionRoutes,
     ],
   },
 ];

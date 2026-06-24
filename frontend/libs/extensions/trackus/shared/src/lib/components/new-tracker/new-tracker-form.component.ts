@@ -23,14 +23,16 @@ import {
 import { ISelectItem, SelectFromListComponent } from '@sneat/ui';
 import { ErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
-import { NumberKind, TrackBy, TrackerValueType } from '@sneat/extension-trackus-contract';
 import {
   ICreateTrackerRequest,
-  TrackusApiService,
-} from '@sneat/extension-trackus-internal';
+  NumberKind,
+  TrackBy,
+  TrackerValueType,
+  TRACKUS_API_SERVICE,
+} from '@sneat/extension-trackus-contract';
 
 @Component({
-  selector: 'sneat-new-tracker-form',
+  selector: 'trackus-new-tracker-form',
   templateUrl: './new-tracker-form.component.html',
   imports: [
     IonLabel,
@@ -43,7 +45,6 @@ import {
     IonCheckbox,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [TrackusApiService],
 })
 export class NewTrackerFormComponent {
   public readonly space = input.required<ISpaceContext>();
@@ -88,7 +89,7 @@ export class NewTrackerFormComponent {
   protected readonly form = new FormGroup([this.titleFormControl]);
 
   private readonly errorLogger = inject(ErrorLogger);
-  private readonly trackusApiService = inject(TrackusApiService);
+  private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   protected readonly trackByOptions: readonly ISelectItem[] = [
     {

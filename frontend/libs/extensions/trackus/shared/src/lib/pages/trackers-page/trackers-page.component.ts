@@ -20,7 +20,7 @@ import { TrackersComponent } from '../../components';
 import { ClassName } from '@sneat/ui';
 
 @Component({
-  selector: 'sneat-trackers-page',
+  selector: 'trackus-trackers-page',
   imports: [
     TrackersComponent,
     SpaceServiceModule,

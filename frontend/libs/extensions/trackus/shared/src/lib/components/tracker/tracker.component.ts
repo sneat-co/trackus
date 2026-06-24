@@ -22,16 +22,12 @@ import {
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { Subscription } from 'rxjs';
 import { ITracker } from '@sneat/extension-trackus-contract';
-import { TrackersServiceModule } from '@sneat/extension-trackus-internal';
-import { TrackusApiServiceModule } from '@sneat/extension-trackus-internal';
 import { TrackerFormComponent } from './tracker-form.component';
 import { TrackerHistoryComponent } from './tracker-history.component';
 
 @Component({
-  selector: 'sneat-tracker',
+  selector: 'trackus-tracker',
   imports: [
-    TrackersServiceModule,
-    TrackusApiServiceModule,
     ContactusServicesModule,
     TrackerFormComponent,
     TrackerHistoryComponent,

@@ -21,11 +21,12 @@ import {
 import { IContactusSpaceDbo } from '@sneat/extension-contactus-contract';
 import { IIdAndBrief } from '@sneat/core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
-import { ITracker, TrackerPointBrief } from '@sneat/extension-trackus-contract';
 import {
   IDeleteTrackerPointsRequest,
-  TrackusApiService,
-} from '@sneat/extension-trackus-internal';
+  ITracker,
+  TrackerPointBrief,
+  TRACKUS_API_SERVICE,
+} from '@sneat/extension-trackus-contract';
 
 interface ITarget {
   readonly key: string;
@@ -46,7 +47,7 @@ interface ITargetInfo {
 }
 
 @Component({
-  selector: 'sneat-tracker-history',
+  selector: 'trackus-tracker-history',
   templateUrl: './tracker-history.component.html',
   imports: [
     DatePipe,
@@ -73,7 +74,7 @@ export class TrackerHistoryComponent extends SneatBaseComponent {
     IContactusSpaceDbo | undefined
   >();
 
-  private readonly trackusApiService = inject(TrackusApiService);
+  private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   protected readonly $deletingTrackerPointRequests = signal<
     IDeleteTrackerPointsRequest[]

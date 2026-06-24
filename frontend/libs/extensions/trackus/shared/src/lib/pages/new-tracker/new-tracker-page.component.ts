@@ -14,7 +14,7 @@ import { NewTrackerFormComponent } from '../../components/new-tracker/new-tracke
 import { ClassName } from '@sneat/ui';
 
 @Component({
-  selector: 'sneat-new-tracker',
+  selector: 'trackus-new-tracker',
   templateUrl: './new-tracker-page.component.html',
   imports: [
     NewTrackerFormComponent,

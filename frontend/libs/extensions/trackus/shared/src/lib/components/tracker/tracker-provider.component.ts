@@ -10,20 +10,20 @@ import {
 } from '@angular/core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { Subscription } from 'rxjs';
-import { ITracker, standardTrackers } from '@sneat/extension-trackus-contract';
-import { TrackersService } from '@sneat/extension-trackus-internal';
+import {
+  ITracker,
+  standardTrackers,
+  TRACKERS_SERVICE,
+} from '@sneat/extension-trackus-contract';
 
 // template: ` <ng-container
 // 	*ngTemplateOutlet="contentTemplate; context: { $tracker: $tracker.asReadonly() }"
 // ></ng-container>`,
 
 @Component({
-  selector: 'sneat-tracker-provider',
+  selector: 'trackus-tracker-provider',
   template: '<ng-content></ng-content>',
-  providers: [
-    TrackersService,
-    { provide: ClassName, useValue: 'TrackerProviderComponent' },
-  ],
+  providers: [{ provide: ClassName, useValue: 'TrackerProviderComponent' }],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrackerProviderComponent
@@ -41,7 +41,7 @@ export class TrackerProviderComponent
 
   private trackerSub?: Subscription;
 
-  private readonly trackersService = inject(TrackersService);
+  private readonly trackersService = inject(TRACKERS_SERVICE);
 
   private readonly trackerRefEffect = effect(() =>
     this.onTrackerRefIDChanged(),

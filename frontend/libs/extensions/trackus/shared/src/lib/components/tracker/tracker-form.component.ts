@@ -20,14 +20,14 @@ import {
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { distinctUntilChanged, map } from 'rxjs';
-import { ITracker } from '@sneat/extension-trackus-contract';
 import {
   IAddTrackerPointRequest,
-  TrackusApiService,
-} from '@sneat/extension-trackus-internal';
+  ITracker,
+  TRACKUS_API_SERVICE,
+} from '@sneat/extension-trackus-contract';
 
 @Component({
-  selector: 'sneat-tracker-form',
+  selector: 'trackus-tracker-form',
   templateUrl: './tracker-form.component.html',
   imports: [
     IonCard,
@@ -60,7 +60,7 @@ export class TrackerFormComponent
 
   protected readonly $isSubmitting = signal<boolean>(false);
 
-  private readonly trackusApiService = inject(TrackusApiService);
+  private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   public constructor() {
     super();

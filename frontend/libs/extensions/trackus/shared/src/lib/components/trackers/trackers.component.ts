@@ -30,16 +30,10 @@ import {
   isStandardTracker,
   ITrackerBrief,
   standardTrackers,
+  TRACKUS_API_SERVICE,
+  TRACKUS_SPACE_SERVICE,
 } from '@sneat/extension-trackus-contract';
 import { ITrackusSpaceDbo } from '@sneat/extension-trackus-contract';
-import {
-  TrackusApiService,
-  TrackusApiServiceModule,
-} from '@sneat/extension-trackus-internal';
-import {
-  TrackusSpaceService,
-  TrackusSpaceServiceModule,
-} from '@sneat/extension-trackus-internal';
 
 interface Category {
   readonly id: string;
@@ -49,11 +43,9 @@ interface Category {
 }
 
 @Component({
-  selector: 'sneat-trackers',
+  selector: 'trackus-trackers',
   imports: [
-    TrackusSpaceServiceModule,
     RouterLink,
-    TrackusApiServiceModule,
     IonCard,
     IonAccordionGroup,
     IonAccordion,
@@ -132,8 +124,8 @@ export class TrackersComponent extends SneatBaseComponent {
   private trackersSub?: Subscription;
 
   private readonly analyticsService = inject(AnalyticsService);
-  private readonly trackusSpaceService = inject(TrackusSpaceService);
-  private readonly trackusApiService = inject(TrackusApiService);
+  private readonly trackusSpaceService = inject(TRACKUS_SPACE_SERVICE);
+  private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   constructor() {
     super();

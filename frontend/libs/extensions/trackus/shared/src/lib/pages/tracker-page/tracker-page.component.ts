@@ -20,7 +20,7 @@ import { ITracker } from '@sneat/extension-trackus-contract';
 import { ClassName } from '@sneat/ui';
 
 @Component({
-  selector: 'sneat-tracker-page',
+  selector: 'trackus-tracker-page',
   imports: [
     TrackerComponent,
     IonHeader,
