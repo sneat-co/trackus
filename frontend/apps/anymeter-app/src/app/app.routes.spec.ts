@@ -1,19 +1,23 @@
 import { appRoutes } from './app.routes';
 
 describe('appRoutes', () => {
-  it('serves an authenticated home component at the root path', () => {
+  it('redirects the root path to the trackers home', () => {
+    // `/` on the origin is the marketing landing; the app root redirects to the
+    // app home at /trackers (which itself resolves the active/family space).
     const root = appRoutes.find((r) => r.path === '');
     expect(root?.pathMatch).toBe('full');
-    // Root must render a landing component, NOT redirect to login (which would
-    // bounce signed-in users straight back to the login page).
-    expect(root?.redirectTo).toBeUndefined();
-    expect(typeof root?.loadComponent).toBe('function');
+    expect(root?.redirectTo).toBe('trackers');
   });
 
-  it('guards the root path so unauthenticated users go to login', () => {
-    const root = appRoutes.find((r) => r.path === '');
-    expect(root?.canActivate?.length).toBeGreaterThan(0);
-    expect(typeof root?.data?.['authGuardPipe']).toBe('function');
+  it('guards the trackers home with auth + the space-home redirect', () => {
+    const home = appRoutes.find((r) => r.path === 'trackers');
+    expect(home).toBeDefined();
+    expect(typeof home?.loadComponent).toBe('function');
+    // Two guards: AuthGuard (login redirect) + spaceHomeRedirectGuard('trackers')
+    // which sends a signed-in user to /space/{type}/{id}/trackers (family space
+    // when none is active).
+    expect(home?.canActivate?.length).toBe(2);
+    expect(typeof home?.data?.['authGuardPipe']).toBe('function');
   });
 
   it('mounts the space-scoped routes lazily', () => {

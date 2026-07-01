@@ -1,20 +1,35 @@
 import { Route } from '@angular/router';
 import { AuthGuard } from '@angular/fire/auth-guard';
 import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { spaceHomeRedirectGuard } from './space-home-redirect.guard';
 
 export const appRoutes: Route[] = [
   {
-    // Authenticated landing: lists the user's spaces. Unauthenticated visitors
-    // are redirected to /login by the auth guard. Replaces the previous
-    // redirectTo:'login', which bounced signed-in users back to the login page.
+    // The app is mounted at the site root, but `/` itself is served by the
+    // marketing landing (see landings/worker.js). So the app's home lives at a
+    // real path — `/trackers` — giving it a stable, reloadable URL. `''` (reached
+    // e.g. by @sneat/auth-ui's post-login navigateRoot('/')) redirects there
+    // client-side, so signed-in users land in the app instead of the landing.
     path: '',
+    pathMatch: 'full',
+    redirectTo: 'trackers',
+  },
+  {
+    // The app "home". Unauthenticated visitors -> /login (AuthGuard). Signed-in
+    // visitors are redirected to their active space's trackers (or their family
+    // space's trackers) by spaceHomeRedirectGuard('trackers'); the spaces-list
+    // component here only renders as a fallback for users with no space yet.
+    path: 'trackers',
     pathMatch: 'full',
     loadComponent: () =>
       import('./home/trackus-home-page.component').then(
         (m) => m.TrackusHomePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [AuthGuard, spaceHomeRedirectGuard('trackers')],
+    data: {
+      title: 'My trackers',
+      authGuardPipe: () => redirectToLoginIfNotSignedIn,
+    },
   },
   {
     // Space-scoped routes host the trackus pages, mirroring sneat-app's
