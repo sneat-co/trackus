@@ -1,12 +1,12 @@
 {
-  "name": "trackus-app-e2e",
+  "name": "anymeter-app-e2e",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "sourceRoot": "apps/trackus-app-e2e/src",
+  "sourceRoot": "apps/anymeter-app-e2e/src",
   "implicitDependencies": [
-    "trackus-app"
+    "anymeter-app"
   ],
-  "// targets": "to see all targets run: nx show project trackus-app-e2e --web",
+  "// targets": "to see all targets run: nx show project anymeter-app-e2e --web",
   "targets": {},
   "tags": [
     "type:e2e",

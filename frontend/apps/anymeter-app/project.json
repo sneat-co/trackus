@@ -1,9 +1,9 @@
 {
-  "name": "trackus-app",
+  "name": "anymeter-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "prefix": "trackus",
-  "sourceRoot": "apps/trackus-app/src",
+  "sourceRoot": "apps/anymeter-app/src",
   "tags": [
     "type:app",
     "scope:trackus"
@@ -15,18 +15,18 @@
         "{options.outputPath}"
       ],
       "options": {
-        "outputPath": "dist/apps/trackus-app",
-        "browser": "apps/trackus-app/src/main.ts",
-        "tsConfig": "apps/trackus-app/tsconfig.app.json",
+        "outputPath": "dist/apps/anymeter-app",
+        "browser": "apps/anymeter-app/src/main.ts",
+        "tsConfig": "apps/anymeter-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
           {
             "glob": "**/*",
-            "input": "apps/trackus-app/public"
+            "input": "apps/anymeter-app/public"
           }
         ],
         "styles": [
-          "apps/trackus-app/src/styles.scss"
+          "apps/anymeter-app/src/styles.scss"
         ]
       },
       "configurations": {
@@ -58,10 +58,10 @@
       "executor": "@angular/build:dev-server",
       "configurations": {
         "production": {
-          "buildTarget": "trackus-app:build:production"
+          "buildTarget": "anymeter-app:build:production"
         },
         "development": {
-          "buildTarget": "trackus-app:build:development"
+          "buildTarget": "anymeter-app:build:development"
         }
       },
       "defaultConfiguration": "development"
@@ -73,16 +73,16 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "apps/trackus-app/vitest.config.ts"
+        "runnerConfig": "apps/anymeter-app/vitest.config.ts"
       }
     },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
       "options": {
-        "buildTarget": "trackus-app:build",
+        "buildTarget": "anymeter-app:build",
         "port": 4200,
-        "staticFilePath": "dist/apps/trackus-app/browser",
+        "staticFilePath": "dist/apps/anymeter-app/browser",
         "spa": true
       }
     }

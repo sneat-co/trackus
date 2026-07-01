@@ -19,7 +19,7 @@ bootstrapApplication(App, {
     // Bind the trackus contract token (TRACKUS_SERVICE) to its concrete
     // implementation. The app is the composition root and may wire -internal.
     ...provideTrackusInternal(),
-    provideAppInfo({ appId: 'trackus', appTitle: 'Trackus.app' }),
+    provideAppInfo({ appId: 'trackus', appTitle: 'AnyMeter.app' }),
     provideRouter([...appRoutes, ...authRoutes]),
     provideRolesByType(undefined),
   ],

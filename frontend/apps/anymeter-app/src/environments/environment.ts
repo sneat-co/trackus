@@ -19,7 +19,7 @@ export const trackusAppEnvironmentConfig: IEnvironmentConfig =
       apiKey: 'AIzaSyCeQu1WC182yD0VHrRm4nHUxVf27fY-MLQ',
       // authDomain intentionally omitted: appEnvironmentConfig defaults it to the
       // current origin, so sign-in stays same-origin whether the app is served at
-      // trackus.app, trackus-app.web.app, or a preview channel. (trackus.app is a
+      // trackus.app, anymeter-app.web.app, or a preview channel. (trackus.app is a
       // Firebase Auth authorized domain serving /__/auth/handler.)
       messagingSenderId: '588648831063',
       measurementId: 'G-TYBDTV738R',

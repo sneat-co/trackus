@@ -1,7 +1,7 @@
 {
   "hosting": {
     "site": "trackus-app",
-    "public": "frontend/dist/apps/trackus-app/browser",
+    "public": "frontend/dist/apps/anymeter-app/browser",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {

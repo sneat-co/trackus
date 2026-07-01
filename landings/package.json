@@ -8,7 +8,7 @@
     "start": "astro dev",
     "build": "astro build && pnpm run build:app && node scripts/assemble-app.mjs",
     "build:landing": "astro build",
-    "build:app": "cd ../frontend && npx nx build trackus-app --base-href=/",
+    "build:app": "cd ../frontend && npx nx build anymeter-app --base-href=/",
     "preview": "astro preview",
     "astro": "astro",
     "smoke": "node scripts/post-deploy-smoke.mjs"

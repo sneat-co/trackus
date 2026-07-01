@@ -10,7 +10,7 @@
 import { cp, access } from 'node:fs/promises';
 import { sep } from 'node:path';
 
-const BROWSER = '../frontend/dist/apps/trackus-app/browser';
+const BROWSER = '../frontend/dist/apps/anymeter-app/browser';
 const DIST = './dist';
 
 try {
