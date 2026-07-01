@@ -1,0 +1,354 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+
+const steps = [
+  {
+    icon: "➕",
+    title: "Create a tracker",
+    text: "Pick a ready-made tracker or build your own in seconds — weight, mood, fuel, coffee, a meter reading, anything. No spreadsheets, no setup.",
+  },
+  {
+    icon: "✍️",
+    title: "Log a value",
+    text: "Tap in a number (or a note, a yes/no, an amount) whenever it happens. On you, on a family member, on the car — AnyMeter keeps every reading.",
+  },
+  {
+    icon: "📈",
+    title: "See the trend",
+    text: "Every numeric tracker charts itself over time. Watch it rise, fall or hold — the story your readings tell, at a glance.",
+  },
+  {
+    icon: "🔔",
+    title: "Stay on track",
+    text: "Reminders keep the habit going; your history and averages show whether you're moving the right way. Coming soon: goals & insights.",
+  },
+];
+
+const why = [
+  { icon: "🎯", title: "One app, unlimited trackers" },
+  { icon: "⏱️", title: "Log in seconds" },
+  { icon: "📈", title: "Trends, not guesswork" },
+  { icon: "👨‍👩‍👧", title: "Track for family & pets" },
+  { icon: "🧩", title: "Custom trackers, no code" },
+  { icon: "🔒", title: "You own your data" },
+];
+
+// Growth areas on the roadmap — mirror the AnyMeter product vision
+// (insights, reminders, sharing, automations, AI, ecosystem integrations).
+const soon = [
+  { icon: "🧠", title: "Insights & averages" },
+  { icon: "🔔", title: "Reminders & goals" },
+  { icon: "🤝", title: "Share with a doctor/coach" },
+  { icon: "⌚", title: "Health & device sync" },
+  { icon: "🤖", title: "AI trends & summaries" },
+  { icon: "🔗", title: "Sneat integrations" },
+];
+
+const who = [
+  { icon: "🧍", title: "Personal & health", text: "Weight, blood pressure, sleep, mood, steps, medication — your body over time." },
+  { icon: "🏠", title: "Home & utilities", text: "Electricity, gas, water and heating-oil meter readings — usage you can actually see." },
+  { icon: "🚗", title: "Vehicles", text: "Fuel, mileage, tyre pressure, charging — running costs and upkeep at a glance." },
+  { icon: "👨‍👩‍👧", title: "Family & pets", text: "A child's growth, a pet's weight, chores and habits — track for the ones you care for." },
+  { icon: "☕", title: "Habits & lifestyle", text: "Coffee, water, exercise, reading, screen time, spending — build the habits that stick." },
+];
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Measure anything <span class="accent">that matters.</span></h1>
+      <p class="lede">
+        Weight, blood pressure, mood, sleep, fuel, electricity, coffee — create a
+        tracker for anything you want to follow over time, log it in seconds, and
+        watch the trend. One flexible app instead of a hundred single-purpose
+        trackers.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/login">Create your first tracker</a>
+        <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+      </div>
+
+      <p class="microcopy">
+        📈 Auto charts · 📱 Mobile-first · 🔒 Privacy-first · 🆓 Free to start
+      </p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From a single reading to a story over time</h2>
+      </div>
+      <div class="grid grid-4">
+        {steps.map((s) => (
+          <div class="step">
+            <span class="step-icon" aria-hidden="true">{s.icon}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- What you'll track -->
+  <section id="track" class="section soft">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">What you'll track</p>
+        <h2>Start with one tracker — add as many as you like</h2>
+        <p>
+          Every tracker is the same simple idea: a thing you measure, and the
+          readings you log against it. Start from a template or build a custom
+          tracker, then let AnyMeter chart it and remember it for you.
+        </p>
+      </div>
+
+      <div class="grid grid-2 featured">
+        <ServiceCard
+          icon="📊"
+          title="Your trackers"
+          examples="Weight, blood pressure, mood, sleep, fuel, mileage, electricity, water, coffee, savings — numbers, yes/no, ratings, amounts and notes, logged on you, a family member, a pet or an asset, and charted over time."
+          status="live"
+          href="/login"
+          cta="Create a tracker"
+        />
+        <ServiceCard
+          icon="🧩"
+          title="Growth layers"
+          examples="Insights & averages, reminders & goals, sharing with a doctor or coach, health-device sync, AI trends and deep Sneat integrations — arriving as AnyMeter grows."
+          status="soon"
+        />
+      </div>
+
+      <ul class="soon-grid" aria-label="Coming soon">
+        {soon.map((s) => (
+          <li class="soon-tile">
+            <span aria-hidden="true">{s.icon}</span>
+            <span class="soon-title">{s.title}</span>
+            <span class="pill pill-soon">Soon</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Who it's for -->
+  <section id="who" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Who it's for</p>
+        <h2>One app for everything you'd ever measure</h2>
+        <p>The same AnyMeter, whether you track one thing or fifty.</p>
+      </div>
+      <div class="grid grid-3 who">
+        {who.map((w) => (
+          <div class="who-tile">
+            <span class="who-icon" aria-hidden="true">{w.icon}</span>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section id="why" class="section soft">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Why AnyMeter</p>
+        <h2>Not another single-purpose app. One place for it all.</h2>
+      </div>
+      <div class="grid grid-3 why">
+        {why.map((w) => (
+          <div class="why-tile">
+            <span aria-hidden="true">{w.icon}</span>
+            <h3>{w.title}</h3>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy / trust band -->
+  <section class="section privacy">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Your readings, your data</p>
+        <h2>Trustworthy by design</h2>
+      </div>
+      <div class="grid grid-3 trust">
+        <div class="trust-tile">
+          <h3>🔒 You own your data</h3>
+          <p>Your trackers live in your own Sneat space — one secure place you control and share only with the people you choose.</p>
+        </div>
+        <div class="trust-tile">
+          <h3>🔗 One ecosystem</h3>
+          <p>AnyMeter is part of Sneat: your usage readings can feed budgeting and quotes, and reminders can land on your calendar — no re-typing.</p>
+        </div>
+        <div class="trust-tile">
+          <h3>🤖 AI that helps, quietly</h3>
+          <p>AI will spot unusual readings and explain your trends — always as a suggestion you confirm, never changing your data silently.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section cta-band">
+    <div class="container text-center">
+      <h2>Start measuring what matters.</h2>
+      <p>Create your first tracker in under a minute — it's free, and it remembers every reading so you don't have to.</p>
+      <a class="btn btn-primary" href="/login">Create your first tracker</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--as-hero-1) 0%,
+      var(--as-hero-2) 100%
+    );
+    padding-block: var(--space-5);
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+  }
+  .hero .accent {
+    color: var(--color-accent);
+  }
+  .lede {
+    font-size: 1.15rem;
+    max-width: 52ch;
+    margin-inline: auto;
+    color: var(--as-ink);
+    opacity: 0.82;
+  }
+  .cta-row {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .microcopy {
+    margin-top: var(--space-2);
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .step {
+    text-align: center;
+    padding: var(--space-2);
+  }
+  .step-icon {
+    font-size: 2rem;
+    display: block;
+  }
+  .step h3 {
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+  }
+
+  .featured {
+    align-items: stretch;
+    max-width: 880px;
+    margin-inline: auto;
+  }
+
+  .soon-grid {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .soon-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--as-radius);
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+  }
+  .soon-tile span[aria-hidden] {
+    font-size: 1.25rem;
+  }
+  .soon-tile .soon-title {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .soon-tile .pill {
+    margin-left: auto;
+  }
+
+  .who-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--as-radius);
+    padding: var(--space-3);
+    box-shadow: var(--shadow);
+  }
+  .who-icon {
+    font-size: 1.8rem;
+  }
+  .who-tile h3 {
+    font-size: 1.05rem;
+    margin: 0.4rem 0 0.3rem;
+  }
+  .who-tile p {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .why-tile {
+    background: var(--as-hero-1);
+    border-radius: var(--as-radius);
+    padding: var(--space-3);
+    text-align: center;
+  }
+  .why-tile span {
+    font-size: 1.6rem;
+  }
+  .why-tile h3 {
+    font-size: 1rem;
+    margin: 0.4rem 0 0;
+  }
+
+  .trust-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--as-radius);
+    padding: var(--space-3);
+  }
+  .trust-tile h3 {
+    font-size: 1.05rem;
+  }
+
+  .cta-band {
+    background: var(--as-soft);
+    text-align: center;
+  }
+  .cta-band .btn {
+    margin-top: var(--space-1);
+  }
+
+  @media (min-width: 720px) {
+    .soon-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

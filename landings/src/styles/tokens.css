@@ -1,0 +1,39 @@
+/*
+ * AnyMeter.app design tokens — "measure anything, see the trend".
+ * A clean sky-blue → cyan primary (measurement, precision, data over time)
+ * with a warm amber highlight — deliberately distinct from Assetus's indigo,
+ * ReQuoter's teal-green, and RSVP.express's warm coral.
+ *
+ * NOTE: the --as-* variable NAMES are load-bearing (global.css maps the
+ * --color-* aliases onto them); only their values change per product.
+ */
+:root {
+  /* Brand — sky-blue → cyan primary, with an amber highlight accent */
+  --as-indigo: #0ea5e9;         /* primary — CTAs, accents (sky-500) */
+  --as-indigo-strong: #0284c7;  /* hover / shade (sky-600) */
+  --as-violet: #7dd3fc;         /* light accent (sky-300) */
+  --as-gold: #f59e0b;           /* highlight, used sparingly */
+  --as-ink: #0f2233;            /* primary text + footer (deep slate-blue) */
+  --as-muted: #5b6b78;          /* muted text */
+
+  /* Chrome */
+  --as-bg: #f7fbfe;             /* page background */
+  --as-surface: #ffffff;        /* cards */
+  --as-soft: #eef7fc;           /* alt section */
+  --as-hero-1: #e6f4fd;         /* hero gradient top */
+  --as-hero-2: #cfeafc;         /* hero gradient bottom */
+  --as-border: #dcebf4;
+  --as-danger: #d64545;
+
+  /* Status pills */
+  --as-live-bg: #bae6fd;
+  --as-live-ink: #0369a1;
+  --as-soon-bg: #eef2f6;
+  --as-soon-ink: #5b6b78;
+
+  /* Type & shape */
+  --as-font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --as-radius: 16px;
+  --as-radius-pill: 999px;
+  --as-shadow: 0 10px 26px rgba(15, 34, 51, 0.12);
+}
