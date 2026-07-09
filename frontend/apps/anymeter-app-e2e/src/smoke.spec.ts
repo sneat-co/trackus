@@ -43,8 +43,10 @@ const trackersRouteLoads = (path: string) =>
     await bootAndAppShell(page);
     // Let the lazy chunk load and the component settle (it may render in place or
     // bounce to a guarded route — either is fine; the point is it never throws).
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('trackus-root')).toBeAttached();
+    // The generous toBeAttached timeout replaces a networkidle wait (lint-banned).
+    await expect(page.locator('trackus-root')).toBeAttached({
+      timeout: 20_000,
+    });
     expect(errors, `uncaught page errors:\n${errors.join('\n')}`).toEqual([]);
   });
 
