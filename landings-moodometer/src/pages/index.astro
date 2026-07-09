@@ -1,0 +1,316 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const steps = [
+  {
+    icon: "🖱️",
+    title: "One tap per person",
+    text: "At standup, mid-sprint or in the retro — everyone taps how they feel. Five seconds, no forms, no meeting hijacked.",
+  },
+  {
+    icon: "🙈",
+    title: "Nobody sees names",
+    text: "Check-ins are anonymous by default, so the answer is how people actually feel — not what's safe to say out loud.",
+  },
+  {
+    icon: "📈",
+    title: "The trend tells the story",
+    text: "Moodometer charts team mood per sprint. Spot the dip before it becomes attrition, and see whether last retro's actions worked.",
+  },
+];
+
+const features = [
+  {
+    icon: "🕵️",
+    title: "Anonymous by default",
+    text: "No names, no per-person tracking. Psychological safety is the product: honest signal in, honest conversations out.",
+  },
+  {
+    icon: "📊",
+    title: "Trends per sprint",
+    text: "Mood plotted on your sprint timeline — compare sprints, mark releases and reorgs, and watch the effect of what you changed.",
+  },
+  {
+    icon: "🔄",
+    title: "Works inside your retros",
+    text: "Built for the Sneat Sprints & Retros revival: open the retro, and the sprint's mood pulse is already there to discuss.",
+  },
+  {
+    icon: "🧩",
+    title: "Powered by the Sneat graph",
+    text: "The same tracking engine behind AnyMeter — battle-tested metrics over time, wearing a team-pulse face.",
+  },
+];
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Your team's mood, <span class="accent">measured.</span></h1>
+      <p class="lede">
+        An anonymous mood pulse for standups, sprints and retrospectives. One
+        tap per person, honest answers, and a trend per sprint — so your retro
+        starts from how the team actually feels, not who spoke loudest.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+        <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+      </div>
+
+      <p class="microcopy">
+        🙈 Anonymous by default · ⏱️ 5-second check-ins · 📈 Trends per sprint
+      </p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From a tap to a trend your retro can act on</h2>
+      </div>
+      <div class="grid grid-3">
+        {steps.map((s) => (
+          <div class="step">
+            <span class="step-icon" aria-hidden="true">{s.icon}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section soft">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Why Moodometer</p>
+        <h2>Honest signal, zero ceremony</h2>
+      </div>
+      <div class="grid grid-2 features">
+        {features.map((f) => (
+          <div class="feature-tile">
+            <span class="feature-icon" aria-hidden="true">{f.icon}</span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Retros band -->
+  <section id="retros" class="section">
+    <div class="container text-center retro-band">
+      <p class="eyebrow">Built for retrospectives</p>
+      <h2>The retro is where mood becomes action</h2>
+      <p class="retro-text">
+        A mood score on its own is trivia. Inside a retrospective it's the
+        agenda: Moodometer plugs into the upcoming Sneat
+        <strong>Sprints&nbsp;&amp;&nbsp;Retros</strong> so each retro opens with
+        the sprint's pulse — collect it during the sprint, review it together,
+        and check next sprint whether the actions moved the needle.
+      </p>
+      <a class="btn btn-primary" href="#waitlist">Get early access</a>
+    </div>
+  </section>
+
+  <!-- Waitlist -->
+  <section id="waitlist" class="section soft">
+    <div class="container text-center waitlist">
+      <p class="eyebrow">Early access</p>
+      <h2>Be first to take your team's pulse</h2>
+      <p>
+        Moodometer is rolling out with the Sneat Sprints &amp; Retros preview.
+        Leave your email and we'll invite you as teams come on board.
+      </p>
+
+      <form id="waitlist-form" class="waitlist-form" novalidate>
+        <label class="visually-hidden" for="waitlist-email">Work email</label>
+        <input
+          id="waitlist-email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="you@yourteam.com"
+        />
+        <button class="btn btn-primary" type="submit">Join the waitlist</button>
+      </form>
+      <p class="form-note" id="waitlist-note">
+        No spam — one email when your invite is ready.
+      </p>
+      <p class="form-thanks" id="waitlist-thanks" hidden>
+        🎉 You're on the list — we'll be in touch when your invite is ready.
+      </p>
+      <p class="form-error" id="waitlist-error" hidden>
+        That didn't work — please check the email address and try again.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById("waitlist-form") as HTMLFormElement;
+  const note = document.getElementById("waitlist-note")!;
+  const thanks = document.getElementById("waitlist-thanks")!;
+  const error = document.getElementById("waitlist-error")!;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    error.hidden = true;
+    const email = (
+      form.elements.namedItem("email") as HTMLInputElement
+    ).value.trim();
+    const button = form.querySelector("button")!;
+    button.disabled = true;
+    try {
+      const res = await fetch("/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, source: "landing" }),
+      });
+      const data = await res.json().catch(() => ({ ok: false }));
+      if (res.ok && data.ok) {
+        form.hidden = true;
+        note.hidden = true;
+        thanks.hidden = false;
+      } else {
+        error.hidden = false;
+      }
+    } catch {
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--as-hero-1) 0%,
+      var(--as-hero-2) 100%
+    );
+    padding-block: var(--space-5);
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+  }
+  .hero .accent {
+    color: var(--color-accent);
+  }
+  .lede {
+    font-size: 1.15rem;
+    max-width: 52ch;
+    margin-inline: auto;
+    color: var(--as-ink);
+    opacity: 0.82;
+  }
+  .cta-row {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .microcopy {
+    margin-top: var(--space-2);
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .step {
+    text-align: center;
+    padding: var(--space-2);
+  }
+  .step-icon {
+    font-size: 2rem;
+    display: block;
+  }
+  .step h3 {
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+  }
+
+  .features {
+    max-width: 880px;
+    margin-inline: auto;
+    align-items: stretch;
+  }
+  .feature-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--as-radius);
+    padding: var(--space-3);
+    box-shadow: var(--shadow);
+  }
+  .feature-icon {
+    font-size: 1.8rem;
+  }
+  .feature-tile h3 {
+    font-size: 1.05rem;
+    margin: 0.4rem 0 0.3rem;
+  }
+  .feature-tile p {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .retro-band {
+    max-width: 720px;
+  }
+  .retro-text {
+    margin-inline: auto;
+    max-width: 58ch;
+  }
+  .retro-band .btn {
+    margin-top: var(--space-1);
+  }
+
+  .waitlist {
+    max-width: 640px;
+  }
+  .waitlist-form {
+    display: flex;
+    gap: var(--space-1);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: var(--space-2);
+  }
+  .waitlist-form input {
+    flex: 1 1 260px;
+    max-width: 340px;
+    font: inherit;
+    padding: 0.8rem 1.1rem;
+    border-radius: var(--as-radius-pill);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .waitlist-form input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+  .form-note {
+    font-size: 0.85rem;
+    margin-top: var(--space-1);
+    margin-bottom: 0;
+  }
+  .form-thanks {
+    font-weight: 600;
+    color: var(--color-text);
+    margin-top: var(--space-2);
+  }
+  .form-error {
+    color: var(--color-danger);
+    margin-top: var(--space-1);
+  }
+</style>

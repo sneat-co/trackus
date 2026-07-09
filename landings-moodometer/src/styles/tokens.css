@@ -1,0 +1,39 @@
+/*
+ * Moodometer design tokens — "your team's mood, measured".
+ * A confident violet primary (retro boards, team rituals, calm focus) with a
+ * warm amber highlight — deliberately distinct from AnyMeter's sky-blue,
+ * Assetus's indigo and ReQuoter's teal-green.
+ *
+ * NOTE: the --as-* variable NAMES are load-bearing (global.css maps the
+ * --color-* aliases onto them); only their values change per product.
+ */
+:root {
+  /* Brand — violet primary, with an amber highlight accent */
+  --as-indigo: #7c3aed;         /* primary — CTAs, accents (violet-600) */
+  --as-indigo-strong: #6d28d9;  /* hover / shade (violet-700) */
+  --as-violet: #c4b5fd;         /* light accent (violet-300) */
+  --as-gold: #f59e0b;           /* highlight, used sparingly */
+  --as-ink: #1e1b2e;            /* primary text + footer (deep plum-slate) */
+  --as-muted: #635e78;          /* muted text */
+
+  /* Chrome */
+  --as-bg: #fbfaff;             /* page background */
+  --as-surface: #ffffff;        /* cards */
+  --as-soft: #f3effc;           /* alt section */
+  --as-hero-1: #f0eafd;         /* hero gradient top */
+  --as-hero-2: #e2d6fb;         /* hero gradient bottom */
+  --as-border: #e6def5;
+  --as-danger: #d64545;
+
+  /* Status pills */
+  --as-live-bg: #ddd6fe;
+  --as-live-ink: #5b21b6;
+  --as-soon-bg: #f0eef6;
+  --as-soon-ink: #635e78;
+
+  /* Type & shape */
+  --as-font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --as-radius: 16px;
+  --as-radius-pill: 999px;
+  --as-shadow: 0 10px 26px rgba(30, 27, 46, 0.12);
+}

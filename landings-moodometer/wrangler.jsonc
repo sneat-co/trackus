@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moodometer",
+  "compatibility_date": "2026-06-23",
+  "workers_dev": true,
+  // Landing-only worker: static Astro site + a tiny POST /waitlist API.
+  // run_worker_first keeps the Worker authoritative so /waitlist is handled
+  // in code before the asset layer (see worker.js).
+  "main": "worker.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  // Waitlist signups: {email, ts, source} keyed by waitlist:<email>.
+  // Created 2026-07-09 as `moodometer_waitlist`.
+  "kv_namespaces": [
+    {
+      "binding": "WAITLIST",
+      "id": "03366f7bb17b479b98c9a0403320aaab"
+    }
+  ]
+  // NOTE: the moodometer.app custom domain is NOT attached yet — the CF zone
+  // for moodometer.app does not exist and the current API token lacks
+  // zone:create (checked 2026-07-09). Once the zone exists (create it in the
+  // dashboard or with a token that can), uncomment and redeploy:
+  // "routes": [
+  //   { "pattern": "moodometer.app", "custom_domain": true },
+  //   { "pattern": "www.moodometer.app", "custom_domain": true }
+  // ]
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Moodometer">
+  <rect width="64" height="64" rx="14" fill="#7c3aed"/>
+  <!-- mood gauge: dial arc from low to high -->
+  <path d="M14 42a18 18 0 0 1 36 0" fill="none" stroke="#ede9fe" stroke-width="4" stroke-linecap="round"/>
+  <!-- scale ticks -->
+  <circle cx="14" cy="42" r="2.6" fill="#ede9fe"/>
+  <circle cx="32" cy="24" r="2.6" fill="#ede9fe"/>
+  <!-- needle pointing to the happy end -->
+  <line x1="32" y1="42" x2="45" y2="30" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="42" r="4.4" fill="#f59e0b"/>
+  <!-- smile under the gauge -->
+  <path d="M24 51a10 8 0 0 0 16 0" fill="none" stroke="#ede9fe" stroke-width="3.4" stroke-linecap="round"/>
+</svg>
