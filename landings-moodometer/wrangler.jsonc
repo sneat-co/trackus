@@ -21,12 +21,11 @@
       "id": "03366f7bb17b479b98c9a0403320aaab"
     }
   ]
-  // NOTE: the moodometer.app custom domain is NOT attached yet — the CF zone
-  // for moodometer.app does not exist and the current API token lacks
-  // zone:create (checked 2026-07-09). Once the zone exists (create it in the
-  // dashboard or with a token that can), uncomment and redeploy:
-  // "routes": [
-  //   { "pattern": "moodometer.app", "custom_domain": true },
-  //   { "pattern": "www.moodometer.app", "custom_domain": true }
-  // ]
+  // NOTE: moodometer.app is NOT ours — registered by a third party since 2022
+  // (parked nginx, paid through 2027). Decision 2026-07-09: Moodometer lives at
+  // moodometer.sneat.team as part of the sneat.team suite. The AAAA record and
+  // the worker route moodometer.sneat.team/* -> moodometer are attached on the
+  // sneat.team zone (id 3575c45b26f1e4e224fec71de78e6745) via API; they go live
+  // when sneat.team nameservers flip to Cloudflare. No config needed here —
+  // zone-level routes are managed outside this file.
 }
