@@ -1,11 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
-  effect,
   input,
-  signal,
-  inject,
 } from '@angular/core';
 import {
   IonButton,
@@ -14,12 +10,7 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular/standalone';
-import {
-  CONTACTUS_SPACE_SERVICE,
-  IContactusSpaceDbo,
-} from '@sneat/extension-contactus-contract';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
-import { Subscription } from 'rxjs';
 import { ITracker } from '@sneat/extension-trackus-contract';
 import { TrackerFormComponent } from './tracker-form.component';
 import { TrackerHistoryComponent } from './tracker-history.component';
@@ -46,38 +37,6 @@ import { TrackerHistoryComponent } from './tracker-history.component';
 })
 export class TrackerComponent extends SneatBaseComponent {
   public readonly $tracker = input.required<ITracker | undefined>();
-
-  private readonly $spaceID = computed(() => this.$tracker()?.space?.id);
-
-  protected readonly $contactusSpace = signal<IContactusSpaceDbo | undefined>(
-    undefined,
-  );
-
-  constructor() {
-    const contactusSpaceService = inject(CONTACTUS_SPACE_SERVICE);
-
-    super();
-
-    let contactusSpaceSub: Subscription | undefined = undefined;
-
-    effect(() => {
-      contactusSpaceSub?.unsubscribe();
-      const spaceID = this.$spaceID();
-      if (!spaceID) {
-        this.$contactusSpace.set(undefined);
-        return;
-      }
-      contactusSpaceSub = contactusSpaceService
-        .watchSpaceModuleRecord(spaceID)
-        .pipe(this.takeUntilDestroyed())
-        .subscribe({
-          next: (contactusSpace) => {
-            // console.log('contactusSpace:', contactusSpace);
-            this.$contactusSpace.set(contactusSpace?.dbo || undefined);
-          },
-        });
-    });
-  }
 
   protected share(): void {
     alert('Tracker sharing is not implemented yet');

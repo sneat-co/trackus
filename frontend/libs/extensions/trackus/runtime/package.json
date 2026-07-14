@@ -21,8 +21,7 @@
     "@angular/fire": "^20.0.0",
     "@sneat/extension-trackus-contract": "^0.1.0",
     "vitest": "^4.0.9",
-    "@firebase/firestore": "4.14.1",
-    "@sneat/extension-contactus-contract": "^0.12.1"
+    "@firebase/firestore": "4.14.1"
   },
   "sideEffects": false
 }

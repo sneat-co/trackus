@@ -18,7 +18,6 @@ import {
   IonItemDivider,
   IonLabel,
 } from '@ionic/angular/standalone';
-import { IContactusSpaceDbo } from '@sneat/extension-contactus-contract';
 import { IIdAndBrief } from '@sneat/core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import {
@@ -40,10 +39,6 @@ interface ITarget {
 interface ListOfEntriesForDate {
   readonly dateID: string;
   readonly targets: ITarget[];
-}
-
-interface ITargetInfo {
-  readonly title: string;
 }
 
 @Component({
@@ -70,39 +65,14 @@ interface ITargetInfo {
 })
 export class TrackerHistoryComponent extends SneatBaseComponent {
   public readonly $tracker = input.required<ITracker | undefined>();
-  public readonly $contactusSpace = input.required<
-    IContactusSpaceDbo | undefined
-  >();
-
   private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   protected readonly $deletingTrackerPointRequests = signal<
     IDeleteTrackerPointsRequest[]
   >([]);
 
-  private $targetInfos = computed<Readonly<Record<string, ITargetInfo>>>(() => {
-    const contactusSpace = this.$contactusSpace();
-    const contacts = contactusSpace?.contacts;
-    // console.log('$targetInfos: contacts:', contacts);
-    if (!contacts) {
-      return {};
-    }
-    const targetInfos: Record<string, ITargetInfo> = {};
-    Object.entries(contacts).forEach(([id, contact]) => {
-      const targetKey = 'contact:' + id;
-      targetInfos[targetKey] = {
-        title: contact.names
-          ? `${contact.names?.firstName} ${contact.names?.lastName}`
-          : targetKey,
-      };
-    });
-    return targetInfos;
-  });
-
   protected readonly $entriesByDateAndTarget = computed<ListOfEntriesForDate[]>(
     () => {
-      const targetInfos = this.$targetInfos();
-      // console.log('$entriesByDateAndTarget: targetInfos=', targetInfos);
       const tracker = this.$tracker();
       const entriesByDateAndTarget: Record<
         string,
@@ -136,15 +106,12 @@ export class TrackerHistoryComponent extends SneatBaseComponent {
             dateID,
             targets: Object.entries(byTargetKey).map(([key, points]) => {
               const [kind, id] = key.split(':');
-              const targetInfo = targetInfos[key];
-              // console.log('targetKey:', key);
-              // console.log('targetInfo:', targetInfo);
               const target: ITarget = {
                 key,
                 kind,
                 id,
                 points,
-                title: targetInfo?.title || id,
+                title: id,
                 sum: points.reduce(
                   (acc, entry) => acc + (entry.brief.i || entry.brief.f || 0),
                   0,
