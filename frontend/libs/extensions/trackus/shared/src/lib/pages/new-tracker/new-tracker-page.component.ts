@@ -10,6 +10,7 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { SpaceBaseComponent } from '@sneat/space-components';
+import { SpaceServiceModule } from '@sneat/space-services';
 import { NewTrackerFormComponent } from '../../components/new-tracker/new-tracker-form.component';
 import { ClassName } from '@sneat/ui';
 
@@ -18,6 +19,7 @@ import { ClassName } from '@sneat/ui';
   templateUrl: './new-tracker-page.component.html',
   imports: [
     NewTrackerFormComponent,
+    SpaceServiceModule,
     IonHeader,
     IonToolbar,
     IonButtons,
