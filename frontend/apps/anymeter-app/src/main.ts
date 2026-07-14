@@ -7,7 +7,8 @@ import {
   provideRolesByType,
 } from '@sneat/app';
 import { authRoutes } from '@sneat/auth-ui';
-import { provideTrackusInternal } from '@sneat/extension-trackus-internal';
+import { provideContactus } from '@sneat/extension-contactus';
+import { provideTrackus } from '@sneat/extension-trackus';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
 import { trackusAppEnvironmentConfig } from './environments/environment';
@@ -16,9 +17,8 @@ import { registerIonicons } from './register-ionicons';
 bootstrapApplication(App, {
   providers: [
     ...getStandardSneatProviders(trackusAppEnvironmentConfig),
-    // Bind the trackus contract token (TRACKUS_SERVICE) to its concrete
-    // implementation. The app is the composition root and may wire -internal.
-    ...provideTrackusInternal(),
+    ...provideContactus(),
+    ...provideTrackus(),
     provideAppInfo({ appId: 'trackus', appTitle: 'AnyMeter.app' }),
     provideRouter([...appRoutes, ...authRoutes]),
     provideRolesByType(undefined),

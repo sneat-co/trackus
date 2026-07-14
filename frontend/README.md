@@ -1,9 +1,8 @@
 # trackus frontend
 
-Nx workspace for the trackus frontend: the standalone `trackus-app` and the
-publishable `@sneat/extension-trackus-{contract,shared,internal}` libraries
-(extension library-architecture convention — see the
-[root README](../README.md#library-structure-extension-library-architecture-convention)).
+Nx workspace for the private Trackus implementation. Its standalone AnyMeter
+app composes the published `@sneat/extension-trackus-contract` with the local
+`@sneat/extension-trackus` runtime.
 
 - **Nx** 22 · **Angular** 21 · **Ionic** 8 · **pnpm**
 
@@ -16,8 +15,8 @@ pnpm install
 ## Common tasks
 
 ```bash
-pnpm exec nx serve trackus-app          # run the app locally
-pnpm exec nx build ext-trackus-shared   # build a publishable tier library
+pnpm exec nx serve anymeter-app         # run the app locally
+pnpm exec nx build ext-trackus-runtime  # build the runtime library
 pnpm exec nx run-many -t lint test build
 pnpm exec nx e2e trackus-app-e2e        # end-to-end tests
 ```
@@ -27,13 +26,10 @@ pnpm exec nx e2e trackus-app-e2e        # end-to-end tests
 ```
 frontend/
 ├── apps/
-│   └── trackus-app/                  # standalone trackus.app (Ionic shell)
+│   └── anymeter-app/                 # standalone AnyMeter.app (Ionic shell)
 └── libs/
     └── extensions/trackus/
-        ├── contract/                # @sneat/extension-trackus-contract
-        ├── shared/                  # @sneat/extension-trackus-shared
-        └── internal/                # @sneat/extension-trackus-internal
+        └── runtime/                 # @sneat/extension-trackus
 ```
 
-> Projects are generated incrementally during the extraction; see the repo
-> root README for the overall plan.
+The public contract lives in the separate `ext-trackus` repository.

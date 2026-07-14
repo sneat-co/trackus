@@ -5,8 +5,8 @@
   "prefix": "trackus",
   "sourceRoot": "apps/anymeter-app/src",
   "tags": [
-    "type:app",
-    "scope:trackus"
+    "layer:app",
+    "domain:trackus"
   ],
   "targets": {
     "build": {

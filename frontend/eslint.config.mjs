@@ -21,6 +21,27 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
+              sourceTag: 'layer:runtime',
+              onlyDependOnLibsWithTags: [
+                'layer:contract',
+                'layer:ui',
+                'scope:foundation',
+              ],
+            },
+            {
+              sourceTag: 'layer:app',
+              onlyDependOnLibsWithTags: [
+                'layer:contract',
+                'layer:ui',
+                'layer:runtime',
+                'scope:foundation',
+              ],
+            },
+            {
+              sourceTag: 'layer:e2e',
+              onlyDependOnLibsWithTags: ['layer:app'],
+            },
+            {
               sourceTag: 'scope:trackus',
               onlyDependOnLibsWithTags: ['scope:trackus'],
             },

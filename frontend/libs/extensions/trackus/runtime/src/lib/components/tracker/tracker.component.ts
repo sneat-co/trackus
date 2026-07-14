@@ -14,11 +14,10 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular/standalone';
-import { IContactusSpaceDbo } from '@sneat/extension-contactus-contract';
 import {
-  ContactusServicesModule,
-  ContactusSpaceService,
-} from '@sneat/extension-contactus-internal';
+  CONTACTUS_SPACE_SERVICE,
+  IContactusSpaceDbo,
+} from '@sneat/extension-contactus-contract';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { Subscription } from 'rxjs';
 import { ITracker } from '@sneat/extension-trackus-contract';
@@ -28,7 +27,6 @@ import { TrackerHistoryComponent } from './tracker-history.component';
 @Component({
   selector: 'trackus-tracker',
   imports: [
-    ContactusServicesModule,
     TrackerFormComponent,
     TrackerHistoryComponent,
     IonItem,
@@ -56,7 +54,7 @@ export class TrackerComponent extends SneatBaseComponent {
   );
 
   constructor() {
-    const contactusSpaceService = inject(ContactusSpaceService);
+    const contactusSpaceService = inject(CONTACTUS_SPACE_SERVICE);
 
     super();
 

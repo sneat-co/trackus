@@ -11,7 +11,7 @@ import { TrackusApiService } from './trackus-api.service';
 // Registers the concrete trackus services and binds them to the contract tokens
 // so consumers (pages/components) depend only on the contract. Wired in at app
 // bootstrap — consumers do not import this factory directly.
-export function provideTrackusInternal(): Provider[] {
+export function provideTrackus(): Provider[] {
   return [
     TrackusSpaceService,
     { provide: TRACKUS_SPACE_SERVICE, useExisting: TrackusSpaceService },

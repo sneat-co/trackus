@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { trackusSpaceRoutes as trackusExtensionRoutes } from '@sneat/extension-trackus-shared';
+import { trackusSpaceRoutes as trackusExtensionRoutes } from '@sneat/extension-trackus';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, trackus-only space shell. It provides SpaceComponentBaseParams (which
