@@ -65,38 +65,8 @@ jobs:
             exit 1
           fi
 
-  coverage:
-    name: Backend coverage floor
-    runs-on: ubuntu-latest
-    env:
-      # Measured after extraction. Raise this non-decreasing floor only.
-      MIN_COVERAGE: "81.9"
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: backend/go.mod
-      - name: Authenticate private Go modules
-        run: git config --global url."https://${{ secrets.SNEAT_CI_READWRITE_TOKEN }}:x-oauth-basic@github.com/sneat-co".insteadOf "https://github.com/sneat-co"
-      - name: Enforce backend coverage floor
-        working-directory: backend
-        env:
-          GOPRIVATE: github.com/sneat-co
-        run: |
-          set -euo pipefail
-          go test ./... -coverprofile=coverage.out
-          actual="$(go tool cover -func=coverage.out | awk '/^total:/{gsub("%", "", $3); print $3}')"
-          test -n "$actual"
-          awk -v actual="$actual" -v minimum="$MIN_COVERAGE" 'BEGIN {
-            if (actual + 0 < minimum + 0) {
-              printf "Trackus backend coverage %s%% is below its %s%% floor\\n", actual, minimum
-              exit 1
-            }
-            printf "Trackus backend coverage %s%% meets its %s%% floor\\n", actual, minimum
-          }'
-
   backend:
-    needs: [architecture, coverage]
+    needs: architecture
     # Standard Go CI performs lint, test, and build, then tags backend/v* on
     # successful pushes to main. It needs this org token for private modules
     # and for writing the release tag.
@@ -110,3 +80,5 @@ jobs:
       GOPRIVATE: github.com/sneat-co
       goprivate_git_host: github.com/sneat-co
       tag_prefix: backend/v
+      # Measured after extraction; keep this floor non-decreasing.
+      min_test_coverage_percent: 81.9
