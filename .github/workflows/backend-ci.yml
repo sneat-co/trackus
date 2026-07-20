@@ -23,7 +23,7 @@ jobs:
           set -euo pipefail
 
           set +e
-          forbidden_host="$(git grep -n -E 'github\.com/sneat-co/sneat-go(/|"|$)' -- 'backend/**/*.go' backend/go.mod 2>&1)"
+          forbidden_host="$(git grep -n -E 'github\.com/sneat-co/(sneat-go|sneat-bots)(/|"|$)' -- 'backend/**/*.go' backend/go.mod 2>&1)"
           scan_status=$?
           set -e
           if (( scan_status > 1 )); then
@@ -32,12 +32,12 @@ jobs:
           fi
           if (( scan_status == 0 )); then
             echo "$forbidden_host"
-            echo "Trackus backend must not import the Sneat-Go executable."
+            echo "Trackus backend must not import a Sneat executable or bot delivery module."
             exit 1
           fi
 
           set +e
-          bot_framework="$(git grep -n -E 'github\.com/bots-go-framework/' -- 'backend/**/*.go' backend/go.mod 2>&1)"
+          bot_framework="$(git grep -n -E 'github\.com/bots-go-framework/|github\.com/strongo/(bots-framework|botsfw)' -- 'backend/**/*.go' backend/go.mod 2>&1)"
           scan_status=$?
           set -e
           if (( scan_status > 1 )); then
