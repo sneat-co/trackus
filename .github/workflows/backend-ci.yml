@@ -1,0 +1,26 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: [backend/**, .github/workflows/backend-ci.yml]
+  pull_request:
+    paths: [backend/**, .github/workflows/backend-ci.yml]
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Reject sibling implementation dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          violations="$(rg -n -o 'github\\.com/sneat-co/[a-z0-9-]+/backend' backend --glob '*.go' --glob 'go.mod' | grep -Ev 'github\\.com/sneat-co/(trackus|ext-[a-z0-9-]+)/backend' || true)"
+          test -z "$violations" || { echo "$violations"; exit 1; }
+  backend:
+    needs: architecture
+    uses: strongo/cicd/.github/workflows/workflow.yml@main
+    with:
+      working_directory: backend
+      GOPRIVATE: github.com/sneat-co
