@@ -29,10 +29,13 @@ type Service interface {
 	GetPublishView(context.Context, coretypes.SpaceID, string) (SpaceEntry, TrackerEntry, ContactusSpaceEntry, error)
 	GetInvite(context.Context, string) (facade4invitus.InviteEntry, error)
 	GetInviteTrackerView(context.Context, facade4invitus.InviteEntry) (SpaceEntry, TrackerEntry, error)
-	AddTracker(facade.ContextWithUser, AddTrackerRequest) (AddTrackerResult, error)
-	AddTrackerPoint(facade.ContextWithUser, AddEntryRequest) (TrackerPointResult, error)
-	ShareTracker(facade.ContextWithUser, ShareTrackerRequest) (ShareTrackerResult, error)
-	UnshareTracker(facade.ContextWithUser, UnshareTrackerRequest) error
+	AddTracker(context.Context, string, AddTrackerRequest) (AddTrackerResult, error)
+	AddTrackerPoint(context.Context, string, AddEntryRequest) (TrackerPointResult, error)
+	ShareTracker(context.Context, string, ShareTrackerRequest) (ShareTrackerResult, error)
+	UnshareTracker(context.Context, string, UnshareTrackerRequest) error
+	SetInviteStatus(context.Context, string, InviteStatus, InviteStatus) (InviteEntry, error)
+	CreateMassInvite(context.Context, string, CreateMassInviteRequest) (CreateInviteResponse, error)
+	IsNotFound(error) bool
 }
 
 func (service) GetInvite(ctx context.Context, inviteID string) (facade4invitus.InviteEntry, error) {
@@ -146,15 +149,25 @@ func (service) GetContacts(ctx context.Context, spaceID coretypes.SpaceID) (Cont
 	}
 	return entry, nil
 }
-func (service) AddTracker(ctx facade.ContextWithUser, request AddTrackerRequest) (AddTrackerResult, error) {
-	return facade4trackus.AddTracker(ctx, request)
+func (service) AddTracker(ctx context.Context, userID string, request AddTrackerRequest) (AddTrackerResult, error) {
+	return facade4trackus.AddTracker(facade.NewContextWithUserID(ctx, userID), request)
 }
-func (service) AddTrackerPoint(ctx facade.ContextWithUser, request AddEntryRequest) (TrackerPointResult, error) {
-	return facade4trackus.AddTrackerPoint(ctx, request)
+func (service) AddTrackerPoint(ctx context.Context, userID string, request AddEntryRequest) (TrackerPointResult, error) {
+	return facade4trackus.AddTrackerPoint(facade.NewContextWithUserID(ctx, userID), request)
 }
-func (service) ShareTracker(ctx facade.ContextWithUser, request ShareTrackerRequest) (ShareTrackerResult, error) {
-	return facade4trackus.ShareTracker(ctx, request)
+func (service) ShareTracker(ctx context.Context, userID string, request ShareTrackerRequest) (ShareTrackerResult, error) {
+	return facade4trackus.ShareTracker(facade.NewContextWithUserID(ctx, userID), request)
 }
-func (service) UnshareTracker(ctx facade.ContextWithUser, request UnshareTrackerRequest) error {
-	return facade4trackus.UnshareTracker(ctx, request)
+func (service) UnshareTracker(ctx context.Context, userID string, request UnshareTrackerRequest) error {
+	return facade4trackus.UnshareTracker(facade.NewContextWithUserID(ctx, userID), request)
 }
+
+func (service) SetInviteStatus(ctx context.Context, inviteID string, currentStatus, newStatus InviteStatus) (InviteEntry, error) {
+	return facade4invitus.SetInviteStatus(ctx, inviteID, currentStatus, newStatus)
+}
+
+func (service) CreateMassInvite(ctx context.Context, userID string, request CreateMassInviteRequest) (CreateInviteResponse, error) {
+	return facade4invitus.CreateMassInvite(facade.NewContextWithUserID(ctx, userID), request)
+}
+
+func (service) IsNotFound(err error) bool { return dal.IsNotFound(err) }
