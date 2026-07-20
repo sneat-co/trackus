@@ -3,6 +3,7 @@ package bot4trackus
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
@@ -10,6 +11,11 @@ import (
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/facade4trackus"
+)
+
+var (
+	ErrSpaceNotFound   = errors.New("trackus bot space not found")
+	ErrTrackerNotFound = errors.New("trackus bot tracker not found")
 )
 
 // Service is the application/presentation boundary used by Trackus bot delivery.
@@ -47,6 +53,12 @@ func (service) GetInviteTrackerView(ctx context.Context, invite facade4invitus.I
 	space := NewSpaceEntry(invite.Data.SpaceID)
 	tracker := NewTrackerEntry(invite.Data.SpaceID, invite.Data.TargetIDs[0])
 	err = db.GetMulti(ctx, []dal.Record{invite.Record, space.Record, tracker.Record})
+	if err == nil && !tracker.Record.Exists() {
+		err = ErrTrackerNotFound
+	}
+	if err == nil && !space.Record.Exists() {
+		err = ErrSpaceNotFound
+	}
 	return space, tracker, err
 }
 
@@ -65,6 +77,12 @@ func (s service) GetPublishView(ctx context.Context, spaceID coretypes.SpaceID, 
 		return SpaceEntry{}, TrackerEntry{}, ContactusSpaceEntry{}, err
 	}
 	tracker, contacts, err := s.GetTrackerView(ctx, spaceID, trackerID)
+	if err == nil && !space.Record.Exists() {
+		err = ErrSpaceNotFound
+	}
+	if err == nil && !tracker.Record.Exists() {
+		err = ErrTrackerNotFound
+	}
 	return space, tracker, contacts, err
 }
 
@@ -92,7 +110,13 @@ func (service) GetTrackers(ctx context.Context, spaceID coretypes.SpaceID, track
 	if err = db.GetMulti(ctx, records); err != nil {
 		return nil, err
 	}
-	return entries, nil
+	result := entries[:0]
+	for _, entry := range entries {
+		if entry.Record.Exists() {
+			result = append(result, entry)
+		}
+	}
+	return result, nil
 }
 
 type service struct{}
