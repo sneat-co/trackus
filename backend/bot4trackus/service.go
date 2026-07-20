@@ -1,0 +1,136 @@
+// Copyright 2026 Sneat
+package bot4trackus
+
+import (
+	"context"
+
+	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
+	"github.com/sneat-co/sneat-go-core/coretypes"
+	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/sneat-co/trackus/backend/facade4trackus"
+)
+
+// Service is the application/presentation boundary used by Trackus bot delivery.
+type Service interface {
+	GetTrackusSpace(context.Context, coretypes.SpaceID) (TrackusSpaceEntry, error)
+	GetTracker(context.Context, coretypes.SpaceID, string) (TrackerEntry, error)
+	GetContacts(context.Context, coretypes.SpaceID) (ContactusSpaceEntry, error)
+	GetSpace(context.Context, coretypes.SpaceID) (SpaceEntry, error)
+	GetTrackers(context.Context, coretypes.SpaceID, []string) ([]TrackerEntry, error)
+	GetTrackerView(context.Context, coretypes.SpaceID, string) (TrackerEntry, ContactusSpaceEntry, error)
+	GetPublishView(context.Context, coretypes.SpaceID, string) (SpaceEntry, TrackerEntry, ContactusSpaceEntry, error)
+	GetInvite(context.Context, string) (facade4invitus.InviteEntry, error)
+	GetInviteTrackerView(context.Context, facade4invitus.InviteEntry) (SpaceEntry, TrackerEntry, error)
+	AddTracker(facade.ContextWithUser, AddTrackerRequest) (AddTrackerResult, error)
+	AddTrackerPoint(facade.ContextWithUser, AddEntryRequest) (TrackerPointResult, error)
+	ShareTracker(facade.ContextWithUser, ShareTrackerRequest) (ShareTrackerResult, error)
+	UnshareTracker(facade.ContextWithUser, UnshareTrackerRequest) error
+}
+
+func (service) GetInvite(ctx context.Context, inviteID string) (facade4invitus.InviteEntry, error) {
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return facade4invitus.InviteEntry{}, err
+	}
+	entry := facade4invitus.NewInviteEntry(inviteID)
+	err = db.Get(ctx, entry.Record)
+	return entry, err
+}
+
+func (service) GetInviteTrackerView(ctx context.Context, invite facade4invitus.InviteEntry) (SpaceEntry, TrackerEntry, error) {
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return SpaceEntry{}, TrackerEntry{}, err
+	}
+	space := NewSpaceEntry(invite.Data.SpaceID)
+	tracker := NewTrackerEntry(invite.Data.SpaceID, invite.Data.TargetIDs[0])
+	err = db.GetMulti(ctx, []dal.Record{invite.Record, space.Record, tracker.Record})
+	return space, tracker, err
+}
+
+func (s service) GetTrackerView(ctx context.Context, spaceID coretypes.SpaceID, trackerID string) (TrackerEntry, ContactusSpaceEntry, error) {
+	tracker, err := s.GetTracker(ctx, spaceID, trackerID)
+	if err != nil {
+		return TrackerEntry{}, ContactusSpaceEntry{}, err
+	}
+	contacts, err := s.GetContacts(ctx, spaceID)
+	return tracker, contacts, err
+}
+
+func (s service) GetPublishView(ctx context.Context, spaceID coretypes.SpaceID, trackerID string) (SpaceEntry, TrackerEntry, ContactusSpaceEntry, error) {
+	space, err := s.GetSpace(ctx, spaceID)
+	if err != nil {
+		return SpaceEntry{}, TrackerEntry{}, ContactusSpaceEntry{}, err
+	}
+	tracker, contacts, err := s.GetTrackerView(ctx, spaceID, trackerID)
+	return space, tracker, contacts, err
+}
+
+func (service) GetSpace(ctx context.Context, spaceID coretypes.SpaceID) (SpaceEntry, error) {
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return SpaceEntry{}, err
+	}
+	entry := dbo4spaceus.NewSpaceEntry(spaceID)
+	err = db.Get(ctx, entry.Record)
+	return entry, err
+}
+
+func (service) GetTrackers(ctx context.Context, spaceID coretypes.SpaceID, trackerIDs []string) ([]TrackerEntry, error) {
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	entries := make([]TrackerEntry, len(trackerIDs))
+	records := make([]dal.Record, len(trackerIDs))
+	for i, trackerID := range trackerIDs {
+		entries[i] = NewTrackerEntry(spaceID, trackerID)
+		records[i] = entries[i].Record
+	}
+	if err = db.GetMulti(ctx, records); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
+type service struct{}
+
+func NewService() Service { return service{} }
+
+func (service) GetTrackusSpace(ctx context.Context, spaceID coretypes.SpaceID) (TrackusSpaceEntry, error) {
+	return facade4trackus.GetTrackusSpace(ctx, spaceID)
+}
+func (service) GetTracker(ctx context.Context, spaceID coretypes.SpaceID, trackerID string) (TrackerEntry, error) {
+	return facade4trackus.GetTracker(ctx, spaceID, trackerID)
+}
+func (service) GetContacts(ctx context.Context, spaceID coretypes.SpaceID) (ContactusSpaceEntry, error) {
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return ContactusSpaceEntry{}, err
+	}
+	briefs, err := facade4trackus.GetContactBriefs(ctx, db, spaceID)
+	if err != nil {
+		return ContactusSpaceEntry{}, err
+	}
+	entry := NewContactusSpaceEntry(spaceID)
+	entry.Record.SetError(nil)
+	entry.Data.Contacts = make(map[string]*ContactBrief, len(briefs))
+	for id, brief := range briefs {
+		entry.Data.Contacts[id] = &ContactBrief{UserID: brief.UserID, Title: brief.Title}
+	}
+	return entry, nil
+}
+func (service) AddTracker(ctx facade.ContextWithUser, request AddTrackerRequest) (AddTrackerResult, error) {
+	return facade4trackus.AddTracker(ctx, request)
+}
+func (service) AddTrackerPoint(ctx facade.ContextWithUser, request AddEntryRequest) (TrackerPointResult, error) {
+	return facade4trackus.AddTrackerPoint(ctx, request)
+}
+func (service) ShareTracker(ctx facade.ContextWithUser, request ShareTrackerRequest) (ShareTrackerResult, error) {
+	return facade4trackus.ShareTracker(ctx, request)
+}
+func (service) UnshareTracker(ctx facade.ContextWithUser, request UnshareTrackerRequest) error {
+	return facade4trackus.UnshareTracker(ctx, request)
+}

@@ -9,4 +9,8 @@ accessed through Trackus-owned ports; the executable composition in
 `sneat-go/pkg/modules/trackus` supplies concrete bindings. Bot delivery belongs
 to `sneat-bots/extensions/trackus`.
 
+`bot4trackus` is the bot-facing application and presentation boundary. Its
+service owns Trackus persistence queries and maps Contactus data through the
+Trackus-owned contact port; Sneat-Go supplies the concrete Contactus binding.
+
 Run `go test ./...` and `go vet ./...` from this directory.

@@ -44,6 +44,10 @@ func (testContactResolver) HasContact(_ context.Context, tx dal.ReadTransaction,
 	}
 }
 
+func (testContactResolver) ContactBriefs(_ context.Context, _ dal.ReadSession, _ coretypes.SpaceID) (map[string]ContactBrief, error) {
+	return map[string]ContactBrief{"c1": {UserID: "user1", Title: "Alice"}}, nil
+}
+
 func init() {
 	ConfigureContactResolver(testContactResolver{})
 }
