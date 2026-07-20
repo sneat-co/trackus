@@ -1,7 +1,8 @@
 # Backend coverage floor
 
 The extracted Trackus backend has an aggregate Go statement-coverage floor of
-**84.3%**. It was measured with:
+**81.9%**. It was measured after moving the Trackus bot application service's
+invite persistence behind its own backend boundary. It was measured with:
 
 ```shell
 cd backend

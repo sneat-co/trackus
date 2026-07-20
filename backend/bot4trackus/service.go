@@ -4,9 +4,10 @@ package bot4trackus
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
+	"github.com/dal-go/dalgo/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
@@ -27,8 +28,8 @@ type Service interface {
 	GetTrackers(context.Context, coretypes.SpaceID, []string) ([]TrackerEntry, error)
 	GetTrackerView(context.Context, coretypes.SpaceID, string) (TrackerEntry, ContactusSpaceEntry, error)
 	GetPublishView(context.Context, coretypes.SpaceID, string) (SpaceEntry, TrackerEntry, ContactusSpaceEntry, error)
-	GetInvite(context.Context, string) (facade4invitus.InviteEntry, error)
-	GetInviteTrackerView(context.Context, facade4invitus.InviteEntry) (SpaceEntry, TrackerEntry, error)
+	GetInvite(context.Context, string) (InviteEntry, error)
+	GetInviteTrackerView(context.Context, InviteEntry) (SpaceEntry, TrackerEntry, error)
 	AddTracker(context.Context, string, AddTrackerRequest) (AddTrackerResult, error)
 	AddTrackerPoint(context.Context, string, AddEntryRequest) (TrackerPointResult, error)
 	ShareTracker(context.Context, string, ShareTrackerRequest) (ShareTrackerResult, error)
@@ -38,17 +39,17 @@ type Service interface {
 	IsNotFound(error) bool
 }
 
-func (service) GetInvite(ctx context.Context, inviteID string) (facade4invitus.InviteEntry, error) {
+func (service) GetInvite(ctx context.Context, inviteID string) (InviteEntry, error) {
 	db, err := facade.GetSneatDB(ctx)
 	if err != nil {
-		return facade4invitus.InviteEntry{}, err
+		return InviteEntry{}, err
 	}
-	entry := facade4invitus.NewInviteEntry(inviteID)
+	entry := NewInviteEntry(inviteID)
 	err = db.Get(ctx, entry.Record)
 	return entry, err
 }
 
-func (service) GetInviteTrackerView(ctx context.Context, invite facade4invitus.InviteEntry) (SpaceEntry, TrackerEntry, error) {
+func (service) GetInviteTrackerView(ctx context.Context, invite InviteEntry) (SpaceEntry, TrackerEntry, error) {
 	db, err := facade.GetSneatDB(ctx)
 	if err != nil {
 		return SpaceEntry{}, TrackerEntry{}, err
@@ -163,11 +164,55 @@ func (service) UnshareTracker(ctx context.Context, userID string, request Unshar
 }
 
 func (service) SetInviteStatus(ctx context.Context, inviteID string, currentStatus, newStatus InviteStatus) (InviteEntry, error) {
-	return facade4invitus.SetInviteStatus(ctx, inviteID, currentStatus, newStatus)
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return InviteEntry{}, err
+	}
+	invite := NewInviteEntry(inviteID)
+	err = db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		if err := tx.Get(ctx, invite.Record); err != nil {
+			return err
+		}
+		if currentStatus != "" && invite.Data.Status != currentStatus {
+			return fmt.Errorf("invite status is %v, expected %v", invite.Data.Status, currentStatus)
+		}
+		if invite.Data.Status == newStatus {
+			return nil
+		}
+		if newStatus == InviteStatusSent && invite.Data.Status != "" && invite.Data.Status != InviteStatusPending && invite.Data.Status != InviteStatusSending {
+			return fmt.Errorf("invite status %s cannot move to %s", invite.Data.Status, newStatus)
+		}
+		invite.Data.Status = newStatus
+		if err := invite.Data.Validate(); err != nil {
+			return err
+		}
+		return tx.Update(ctx, invite.Key, []update.Update{update.ByFieldName("status", newStatus)})
+	})
+	return invite, err
 }
 
 func (service) CreateMassInvite(ctx context.Context, userID string, request CreateMassInviteRequest) (CreateInviteResponse, error) {
-	return facade4invitus.CreateMassInvite(facade.NewContextWithUserID(ctx, userID), request)
+	if userID == "" {
+		return CreateInviteResponse{}, errors.New("user context is required")
+	}
+	if err := request.Validate(); err != nil {
+		return CreateInviteResponse{}, fmt.Errorf("invalid request: %w", err)
+	}
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		return CreateInviteResponse{}, err
+	}
+	var response CreateInviteResponse
+	err = db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		invite := newMassInviteEntry(&request.Invite)
+		if err := tx.Insert(ctx, invite.Record, dal.WithTimeStampStringID(dal.TimeStampAccuracyMicrosecond, 36, 3)); err != nil {
+			return err
+		}
+		invite.ID = invite.Record.Key().ID.(string)
+		response.Invite = invite
+		return nil
+	})
+	return response, err
 }
 
 func (service) IsNotFound(err error) bool { return dal.IsNotFound(err) }

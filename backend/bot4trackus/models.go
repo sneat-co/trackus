@@ -4,11 +4,12 @@
 package bot4trackus
 
 import (
+	"reflect"
 	"sort"
 
+	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/record"
 	"github.com/sneat-co/sneat-core-modules/invitus/dbo4invitus"
-	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -21,39 +22,63 @@ import (
 )
 
 type (
-	TrackerEntry            = dal4trackus.TrackerEntry
-	TrackusSpaceEntry       = dal4trackus.TrackusSpaceEntry
-	TrackerBrief            = dbo4trackus.TrackerBrief
-	TrackerBase             = dbo4trackus.TrackerBase
-	TrackerDbo              = dbo4trackus.TrackerDbo
-	TrackerPointBrief       = dbo4trackus.TrackerPointBrief
-	TrackerPointBriefAndID  = dbo4trackus.TrackerPointBriefAndID
-	TrackerCategory         = dbo4trackus.TrackerCategory
-	TrackBy                 = dbo4trackus.TrackBy
-	ValueType               = dbo4trackus.ValueType
-	NumberKind              = dbo4trackus.NumberKind
-	AddEntryRequest         = facade4trackus.AddEntryRequest
-	TrackerPointResult      = facade4trackus.TrackerPointResult
-	AddTrackerRequest       = facade4trackus.AddTrackerRequest
-	AddTrackerResult        = facade4trackus.AddTrackerResult
-	ShareTrackerRequest     = facade4trackus.ShareTrackerRequest
-	ShareTrackerResult      = facade4trackus.ShareTrackerResult
-	UnshareTrackerRequest   = facade4trackus.UnshareTrackerRequest
-	TrackerRequest          = dto4trackus.TrackerRequest
-	SpaceRequest            = dto4spaceus.SpaceRequest
-	SpaceEntry              = dbo4spaceus.SpaceEntry
-	InviteStatus            = dbo4invitus.InviteStatus
-	InviteType              = dbo4invitus.InviteType
-	InviteSpace             = dbo4invitus.InviteSpace
-	InviteFrom              = dbo4invitus.InviteFrom
-	InviteContact           = dbo4invitus.InviteContact
-	InviteDbo               = dbo4invitus.InviteDbo
-	InviteEntry             = facade4invitus.InviteEntry
-	CreateMassInviteRequest = facade4invitus.CreateMassInviteRequest
-	CreateInviteResponse    = facade4invitus.CreateInviteResponse
-	SpaceDbo                = dbo4spaceus.SpaceDbo
-	OfMeasure               = unit.OfMeasure
+	TrackerEntry           = dal4trackus.TrackerEntry
+	TrackusSpaceEntry      = dal4trackus.TrackusSpaceEntry
+	TrackerBrief           = dbo4trackus.TrackerBrief
+	TrackerBase            = dbo4trackus.TrackerBase
+	TrackerDbo             = dbo4trackus.TrackerDbo
+	TrackerPointBrief      = dbo4trackus.TrackerPointBrief
+	TrackerPointBriefAndID = dbo4trackus.TrackerPointBriefAndID
+	TrackerCategory        = dbo4trackus.TrackerCategory
+	TrackBy                = dbo4trackus.TrackBy
+	ValueType              = dbo4trackus.ValueType
+	NumberKind             = dbo4trackus.NumberKind
+	AddEntryRequest        = facade4trackus.AddEntryRequest
+	TrackerPointResult     = facade4trackus.TrackerPointResult
+	AddTrackerRequest      = facade4trackus.AddTrackerRequest
+	AddTrackerResult       = facade4trackus.AddTrackerResult
+	ShareTrackerRequest    = facade4trackus.ShareTrackerRequest
+	ShareTrackerResult     = facade4trackus.ShareTrackerResult
+	UnshareTrackerRequest  = facade4trackus.UnshareTrackerRequest
+	TrackerRequest         = dto4trackus.TrackerRequest
+	SpaceRequest           = dto4spaceus.SpaceRequest
+	SpaceEntry             = dbo4spaceus.SpaceEntry
+	InviteStatus           = dbo4invitus.InviteStatus
+	InviteType             = dbo4invitus.InviteType
+	InviteSpace            = dbo4invitus.InviteSpace
+	InviteFrom             = dbo4invitus.InviteFrom
+	InviteContact          = dbo4invitus.InviteContact
+	InviteDbo              = dbo4invitus.InviteDbo
+	InviteEntry            = record.DataWithID[string, *dbo4invitus.InviteDbo]
+	SpaceDbo               = dbo4spaceus.SpaceDbo
+	OfMeasure              = unit.OfMeasure
 )
+
+// CreateMassInviteRequest is the narrow invite write contract required by
+// Trackus bot delivery. Keeping it here avoids depending on Invitus's broad
+// facade, which imports bot storage through user profile models.
+type CreateMassInviteRequest struct {
+	Invite dbo4invitus.InviteDbo `json:"invite"`
+}
+
+func (v CreateMassInviteRequest) Validate() error { return v.Invite.Validate() }
+
+type CreateInviteResponse struct{ Invite InviteEntry }
+
+func NewInviteEntry(id string) (invite InviteEntry) {
+	invite.ID = id
+	invite.Key = dal.NewKeyWithID("invites", id)
+	invite.Data = new(dbo4invitus.InviteDbo)
+	invite.Record = dal.NewRecordWithData(invite.Key, invite.Data)
+	return
+}
+
+func newMassInviteEntry(dbo *dbo4invitus.InviteDbo) (invite InviteEntry) {
+	invite.Key = dal.NewIncompleteKey("invites", reflect.String, nil)
+	invite.Data = dbo
+	invite.Record = dal.NewRecordWithData(invite.Key, invite.Data)
+	return
+}
 
 const (
 	TrackerCategoryFitness = dbo4trackus.TrackerCategoryFitness

@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 )
 
@@ -26,7 +25,7 @@ func TestNewTrackusUserKey(t *testing.T) {
 		{
 			name: "basic",
 			args: args{userID: "user1"},
-			want: dal.NewKeyWithParentAndID(dbo4userus.NewUserKey("user1"), "ext", const4trackus.ExtensionID),
+			want: dal.NewKeyWithParentAndID(dal.NewKeyWithID("users", "user1"), "ext", const4trackus.ExtensionID),
 		},
 		// Note: Empty userID is not supported by dbo4userus.NewUserKey as it panics with "userID is empty value"
 	}

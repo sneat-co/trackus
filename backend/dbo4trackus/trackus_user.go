@@ -3,7 +3,6 @@ package dbo4trackus
 import (
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/record"
-	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/unit"
 )
@@ -15,7 +14,13 @@ type TrackusUserDbo struct {
 type TrackusUserEntry = record.DataWithID[string, *TrackusUserDbo]
 
 func NewTrackusUserKey(userID string) *dal.Key {
-	userKey := dbo4userus.NewUserKey(userID)
+	if userID == "" {
+		panic("userID is empty value")
+	}
+	// The stable platform user parent key is users/<userID>. Owning this small
+	// key construction avoids importing userus/dbo4userus and its bot-store
+	// dependency into the extracted Trackus backend.
+	userKey := dal.NewKeyWithID("users", userID)
 	return dal.NewKeyWithParentAndID(userKey, "ext", const4trackus.ExtensionID)
 }
 
