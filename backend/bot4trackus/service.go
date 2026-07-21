@@ -7,7 +7,8 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
@@ -56,7 +57,7 @@ func (service) GetInviteTrackerView(ctx context.Context, invite InviteEntry) (Sp
 	}
 	space := NewSpaceEntry(invite.Data.SpaceID)
 	tracker := NewTrackerEntry(invite.Data.SpaceID, invite.Data.TargetIDs[0])
-	err = db.GetMulti(ctx, []dal.Record{invite.Record, space.Record, tracker.Record})
+	err = db.GetMulti(ctx, []record.Record{invite.Record, space.Record, tracker.Record})
 	if err == nil && !tracker.Record.Exists() {
 		err = ErrTrackerNotFound
 	}
@@ -106,7 +107,7 @@ func (service) GetTrackers(ctx context.Context, spaceID coretypes.SpaceID, track
 		return nil, err
 	}
 	entries := make([]TrackerEntry, len(trackerIDs))
-	records := make([]dal.Record, len(trackerIDs))
+	records := make([]record.Record, len(trackerIDs))
 	for i, trackerID := range trackerIDs {
 		entries[i] = NewTrackerEntry(spaceID, trackerID)
 		records[i] = entries[i].Record
@@ -215,4 +216,4 @@ func (service) CreateMassInvite(ctx context.Context, userID string, request Crea
 	return response, err
 }
 
-func (service) IsNotFound(err error) bool { return dal.IsNotFound(err) }
+func (service) IsNotFound(err error) bool { return record.IsNotFound(err) }

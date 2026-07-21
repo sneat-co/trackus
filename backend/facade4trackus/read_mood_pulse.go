@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
@@ -29,7 +30,7 @@ func GetMoodPulseAggregate(
 			}
 			tracker := dal4trackus.NewTrackerEntry(request.SpaceID, trackerRequest.TrackerID)
 			if err := tx.Get(ctx, tracker.Record); err != nil {
-				if dal.IsNotFound(err) {
+				if record.IsNotFound(err) {
 					return nil // no pulses yet → empty aggregate
 				}
 				return fmt.Errorf("failed to get mood-pulse tracker: %w", err)
@@ -86,7 +87,7 @@ func GetMyMoodPulse(
 			}
 			tracker := dal4trackus.NewTrackerEntry(request.SpaceID, trackerRequest.TrackerID)
 			if err := tx.Get(ctx, tracker.Record); err != nil {
-				if dal.IsNotFound(err) {
+				if record.IsNotFound(err) {
 					return nil // no pulses yet → not submitted
 				}
 				return fmt.Errorf("failed to get mood-pulse tracker: %w", err)

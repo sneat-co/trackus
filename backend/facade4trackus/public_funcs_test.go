@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -254,10 +254,10 @@ func buildSpaceItemWorkerParamsForTest(
 	if trackerExists {
 		trackerEntry.Record.SetError(nil)
 	} else {
-		trackerEntry.Record.SetError(dal.ErrRecordNotFound)
+		trackerEntry.Record.SetError(dalrecord.ErrRecordNotFound)
 	}
 	return &dal4spaceus.SpaceItemWorkerParams[*dbo4trackus.TrackusSpaceDbo, *dbo4trackus.TrackerDbo]{
 		ModuleSpaceWorkerParams: moduleParams,
-		SpaceItem:               record.DataWithID[string, *dbo4trackus.TrackerDbo](trackerEntry),
+		SpaceItem:               dalrecord.DataWithID[string, *dbo4trackus.TrackerDbo](trackerEntry),
 	}
 }

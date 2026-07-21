@@ -1,18 +1,17 @@
 package dal4trackus
 
 import (
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 )
 
-type ChunkEntry = record.DataWithID[string, *dbo4trackus.ChunkDbo]
+type ChunkEntry = dalrecord.DataWithID[string, *dbo4trackus.ChunkDbo]
 
-func NewChunkKey(spaceID coretypes.SpaceID, trackerID, chunkID string) *dal.Key {
+func NewChunkKey(spaceID coretypes.SpaceID, trackerID, chunkID string) *dalrecord.Key {
 	trunkKey := NewTrackerKey(spaceID, trackerID)
-	return dal.NewKeyWithParentAndID(trunkKey, const4trackus.ChunksCollection, chunkID)
+	return dalrecord.NewKeyWithParentAndID(trunkKey, const4trackus.ChunksCollection, chunkID)
 }
 
 func NewChunkEntry(spaceID coretypes.SpaceID, trackerID, chunkID string) ChunkEntry {
@@ -25,6 +24,6 @@ func NewChunkEntryWithData(spaceID coretypes.SpaceID, trackerID, chunkID string,
 	tracker.FullID = string(spaceID) + ":" + trackerID + ":" + chunkID
 	tracker.Key = key
 	tracker.Data = data
-	tracker.Record = dal.NewRecordWithData(key, data)
+	tracker.Record = dalrecord.NewRecordWithData(key, data)
 	return
 }

@@ -4,11 +4,7 @@
 package bot4trackus
 
 import (
-	"reflect"
-	"sort"
-
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/invitus/dbo4invitus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
@@ -19,6 +15,8 @@ import (
 	"github.com/sneat-co/trackus/backend/dto4trackus"
 	"github.com/sneat-co/trackus/backend/facade4trackus"
 	"github.com/sneat-co/trackus/backend/unit"
+	"reflect"
+	"sort"
 )
 
 type (
@@ -49,7 +47,7 @@ type (
 	InviteFrom             = dbo4invitus.InviteFrom
 	InviteContact          = dbo4invitus.InviteContact
 	InviteDbo              = dbo4invitus.InviteDbo
-	InviteEntry            = record.DataWithID[string, *dbo4invitus.InviteDbo]
+	InviteEntry            = dalrecord.DataWithID[string, *dbo4invitus.InviteDbo]
 	SpaceDbo               = dbo4spaceus.SpaceDbo
 	OfMeasure              = unit.OfMeasure
 )
@@ -67,16 +65,16 @@ type CreateInviteResponse struct{ Invite InviteEntry }
 
 func NewInviteEntry(id string) (invite InviteEntry) {
 	invite.ID = id
-	invite.Key = dal.NewKeyWithID("invites", id)
+	invite.Key = dalrecord.NewKeyWithID("invites", id)
 	invite.Data = new(dbo4invitus.InviteDbo)
-	invite.Record = dal.NewRecordWithData(invite.Key, invite.Data)
+	invite.Record = dalrecord.NewRecordWithData(invite.Key, invite.Data)
 	return
 }
 
 func newMassInviteEntry(dbo *dbo4invitus.InviteDbo) (invite InviteEntry) {
-	invite.Key = dal.NewIncompleteKey("invites", reflect.String, nil)
+	invite.Key = dalrecord.NewIncompleteKey("invites", reflect.String, nil)
 	invite.Data = dbo
-	invite.Record = dal.NewRecordWithData(invite.Key, invite.Data)
+	invite.Record = dalrecord.NewRecordWithData(invite.Key, invite.Data)
 	return
 }
 
@@ -171,7 +169,7 @@ func (v *ContactusSpaceDbo) GetContactBriefByContactID(id string) *ContactBrief 
 	return v.Contacts[id]
 }
 
-type ContactusSpaceEntry = record.DataWithID[coretypes.ExtID, *ContactusSpaceDbo]
+type ContactusSpaceEntry = dalrecord.DataWithID[coretypes.ExtID, *ContactusSpaceDbo]
 
 func NewContactusSpaceEntry(spaceID coretypes.SpaceID) ContactusSpaceEntry {
 	return dbo4spaceus.NewSpaceModuleEntry(spaceID, "contactus", new(ContactusSpaceDbo))

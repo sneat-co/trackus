@@ -3,7 +3,7 @@ package dal4trackus
 import (
 	"testing"
 
-	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/core/coremodels"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -17,12 +17,12 @@ func TestNewTrackusSpaceKey(t *testing.T) {
 	tests := []struct {
 		name string
 		args args
-		want *dal.Key
+		want *record.Key
 	}{
 		{
 			name: "ok",
 			args: args{spaceID: "space1"},
-			want: dal.NewKeyWithParentAndID(dbo4spaceus.NewSpaceKey("space1"), coremodels.ExtCollection, const4trackus.ExtensionID),
+			want: record.NewKeyWithParentAndID(dbo4spaceus.NewSpaceKey("space1"), coremodels.ExtCollection, const4trackus.ExtensionID),
 		},
 	}
 	for _, tt := range tests {

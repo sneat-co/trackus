@@ -13,7 +13,8 @@ import (
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
@@ -31,16 +32,16 @@ type errInsertTx struct {
 
 func (e errInsertTx) ID() string                      { return "err-insert-tx" }
 func (e errInsertTx) Options() dal.TransactionOptions { return nil }
-func (e errInsertTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (e errInsertTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (e errInsertTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errInsertTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -50,26 +51,26 @@ func (e errInsertTx) GetMulti(_ context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (e errInsertTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errInsertTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	return e.insertErr
 }
-func (e errInsertTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errInsertTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errInsertTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errInsertTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errInsertTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errInsertTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errInsertTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errInsertTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errInsertTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errInsertTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errInsertTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errInsertTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errInsertTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errInsertTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errInsertTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errInsertTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errInsertTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errInsertTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errInsertTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -169,16 +170,16 @@ type insertTrackThenFailTx struct {
 
 func (f *insertTrackThenFailTx) ID() string                      { return "insert-track-then-fail-tx" }
 func (f *insertTrackThenFailTx) Options() dal.TransactionOptions { return nil }
-func (f *insertTrackThenFailTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (f *insertTrackThenFailTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (f *insertTrackThenFailTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (f *insertTrackThenFailTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -188,7 +189,7 @@ func (f *insertTrackThenFailTx) GetMulti(_ context.Context, records []dal.Record
 	}
 	return nil
 }
-func (f *insertTrackThenFailTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (f *insertTrackThenFailTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	f.insertCount++
 	if f.insertCount >= f.failAfter {
 		return f.insertErr
@@ -197,23 +198,23 @@ func (f *insertTrackThenFailTx) Insert(_ context.Context, r dal.Record, _ ...dal
 	r.SetError(nil)
 	return nil
 }
-func (f *insertTrackThenFailTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (f *insertTrackThenFailTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (f *insertTrackThenFailTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (f *insertTrackThenFailTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (f *insertTrackThenFailTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (f *insertTrackThenFailTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (f *insertTrackThenFailTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (f *insertTrackThenFailTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f *insertTrackThenFailTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (f *insertTrackThenFailTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f *insertTrackThenFailTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (f *insertTrackThenFailTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f *insertTrackThenFailTx) Delete(_ context.Context, _ *dal.Key) error        { return nil }
-func (f *insertTrackThenFailTx) DeleteMulti(_ context.Context, _ []*dal.Key) error { return nil }
-func (f *insertTrackThenFailTx) Exists(_ context.Context, _ *dal.Key) (bool, error) {
+func (f *insertTrackThenFailTx) Delete(_ context.Context, _ *record.Key) error        { return nil }
+func (f *insertTrackThenFailTx) DeleteMulti(_ context.Context, _ []*record.Key) error { return nil }
+func (f *insertTrackThenFailTx) Exists(_ context.Context, _ *record.Key) (bool, error) {
 	return false, nil
 }
 func (f *insertTrackThenFailTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
@@ -261,41 +262,41 @@ type errFirstRecordTx struct {
 
 func (e errFirstRecordTx) ID() string                      { return "err-first-record-tx" }
 func (e errFirstRecordTx) Options() dal.TransactionOptions { return nil }
-func (e errFirstRecordTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (e errFirstRecordTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (e errFirstRecordTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errFirstRecordTx) GetMulti(_ context.Context, records []record.Record) error {
 	for i, r := range records {
 		if i == 0 {
 			r.SetError(e.firstErr)
 		} else {
-			r.SetError(dal.ErrRecordNotFound)
+			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
 }
-func (e errFirstRecordTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errFirstRecordTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errFirstRecordTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errFirstRecordTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errFirstRecordTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errFirstRecordTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errFirstRecordTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errFirstRecordTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errFirstRecordTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errFirstRecordTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errFirstRecordTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errFirstRecordTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errFirstRecordTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errFirstRecordTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errFirstRecordTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errFirstRecordTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errFirstRecordTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errFirstRecordTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errFirstRecordTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errFirstRecordTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errFirstRecordTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -342,16 +343,16 @@ type errGetAllTx struct {
 
 func (e errGetAllTx) ID() string                      { return "err-get-all-tx" }
 func (e errGetAllTx) Options() dal.TransactionOptions { return nil }
-func (e errGetAllTx) Get(_ context.Context, r dal.Record) error {
+func (e errGetAllTx) Get(_ context.Context, r record.Record) error {
 	r.SetError(e.err)
 	return e.err
 }
-func (e errGetAllTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errGetAllTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -361,27 +362,27 @@ func (e errGetAllTx) GetMulti(_ context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (e errGetAllTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errGetAllTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errGetAllTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errGetAllTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errGetAllTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errGetAllTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errGetAllTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetAllTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errGetAllTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errGetAllTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetAllTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetAllTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetAllTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetAllTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetAllTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errGetAllTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errGetAllTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errGetAllTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errGetAllTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errGetAllTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errGetAllTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -858,34 +859,34 @@ type contactGetTxWithUserID struct{ contactID string }
 
 func (c contactGetTxWithUserID) ID() string                      { return "contact-get-userid-tx" }
 func (c contactGetTxWithUserID) Options() dal.TransactionOptions { return nil }
-func (c contactGetTxWithUserID) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (c contactGetTxWithUserID) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (c contactGetTxWithUserID) GetMulti(ctx context.Context, records []dal.Record) error {
+func (c contactGetTxWithUserID) GetMulti(ctx context.Context, records []record.Record) error {
 	return minimalTx{}.GetMulti(ctx, records)
 }
-func (c contactGetTxWithUserID) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (c contactGetTxWithUserID) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (c contactGetTxWithUserID) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (c contactGetTxWithUserID) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (c contactGetTxWithUserID) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (c contactGetTxWithUserID) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (c contactGetTxWithUserID) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTxWithUserID) Set(_ context.Context, _ record.Record) error        { return nil }
+func (c contactGetTxWithUserID) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (c contactGetTxWithUserID) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTxWithUserID) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTxWithUserID) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTxWithUserID) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTxWithUserID) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTxWithUserID) Delete(_ context.Context, _ *dal.Key) error        { return nil }
-func (c contactGetTxWithUserID) DeleteMulti(_ context.Context, _ []*dal.Key) error { return nil }
-func (c contactGetTxWithUserID) Exists(_ context.Context, _ *dal.Key) (bool, error) {
+func (c contactGetTxWithUserID) Delete(_ context.Context, _ *record.Key) error        { return nil }
+func (c contactGetTxWithUserID) DeleteMulti(_ context.Context, _ []*record.Key) error { return nil }
+func (c contactGetTxWithUserID) Exists(_ context.Context, _ *record.Key) (bool, error) {
 	return false, nil
 }
 func (c contactGetTxWithUserID) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
@@ -903,41 +904,41 @@ type errSecondRecordTx struct {
 
 func (e errSecondRecordTx) ID() string                      { return "err-second-record-tx" }
 func (e errSecondRecordTx) Options() dal.TransactionOptions { return nil }
-func (e errSecondRecordTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (e errSecondRecordTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (e errSecondRecordTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errSecondRecordTx) GetMulti(_ context.Context, records []record.Record) error {
 	for i, r := range records {
 		if i == 1 {
 			r.SetError(e.secondErr)
 		} else {
-			r.SetError(dal.ErrRecordNotFound)
+			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
 }
-func (e errSecondRecordTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errSecondRecordTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errSecondRecordTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errSecondRecordTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errSecondRecordTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errSecondRecordTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errSecondRecordTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errSecondRecordTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errSecondRecordTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errSecondRecordTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errSecondRecordTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errSecondRecordTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errSecondRecordTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errSecondRecordTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errSecondRecordTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errSecondRecordTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errSecondRecordTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errSecondRecordTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errSecondRecordTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errSecondRecordTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errSecondRecordTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -1174,16 +1175,16 @@ type errGetSourceTx struct {
 
 func (e errGetSourceTx) ID() string                      { return "err-get-source-tx" }
 func (e errGetSourceTx) Options() dal.TransactionOptions { return nil }
-func (e errGetSourceTx) Get(_ context.Context, r dal.Record) error {
+func (e errGetSourceTx) Get(_ context.Context, r record.Record) error {
 	r.SetError(e.getErr)
 	return e.getErr
 }
-func (e errGetSourceTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errGetSourceTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -1193,27 +1194,27 @@ func (e errGetSourceTx) GetMulti(_ context.Context, records []dal.Record) error 
 	}
 	return nil
 }
-func (e errGetSourceTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errGetSourceTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errGetSourceTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errGetSourceTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errGetSourceTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errGetSourceTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errGetSourceTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetSourceTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errGetSourceTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errGetSourceTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetSourceTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetSourceTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetSourceTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetSourceTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetSourceTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errGetSourceTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errGetSourceTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errGetSourceTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errGetSourceTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errGetSourceTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errGetSourceTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -1241,16 +1242,16 @@ type errUpdateTx struct{}
 
 func (e errUpdateTx) ID() string                      { return "err-update-tx" }
 func (e errUpdateTx) Options() dal.TransactionOptions { return nil }
-func (e errUpdateTx) Get(_ context.Context, r dal.Record) error {
+func (e errUpdateTx) Get(_ context.Context, r record.Record) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errUpdateTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (e errUpdateTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -1260,27 +1261,27 @@ func (e errUpdateTx) GetMulti(_ context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (e errUpdateTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errUpdateTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errUpdateTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errUpdateTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errUpdateTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errUpdateTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errUpdateTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errUpdateTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (e errUpdateTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (e errUpdateTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (e errUpdateTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errUpdateTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (e errUpdateTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errUpdateTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (e errUpdateTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errUpdateTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errUpdateTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errUpdateTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (e errUpdateTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (e errUpdateTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (e errUpdateTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -1322,7 +1323,7 @@ type distSpaceTx struct {
 
 func (d distSpaceTx) ID() string                      { return "dist-space-tx" }
 func (d distSpaceTx) Options() dal.TransactionOptions { return nil }
-func (d distSpaceTx) Get(_ context.Context, r dal.Record) error {
+func (d distSpaceTx) Get(_ context.Context, r record.Record) error {
 	key := r.Key()
 	// Key structure: trackers/{trackerID} → parent = spaceModules/trackus → grandparent = spaces/{spaceID}
 	// Check if grandparent key ID is "otherspace" to identify source tracker.
@@ -1342,12 +1343,12 @@ func (d distSpaceTx) Get(_ context.Context, r dal.Record) error {
 	*(r.Data().(*dbo4trackus.TrackerDbo)) = *d.localData
 	return nil
 }
-func (d distSpaceTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (d distSpaceTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -1357,27 +1358,27 @@ func (d distSpaceTx) GetMulti(_ context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (d distSpaceTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (d distSpaceTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (d distSpaceTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (d distSpaceTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (d distSpaceTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (d distSpaceTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (d distSpaceTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (d distSpaceTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (d distSpaceTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (d distSpaceTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (d distSpaceTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (d distSpaceTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (d distSpaceTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (d distSpaceTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (d distSpaceTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (d distSpaceTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (d distSpaceTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (d distSpaceTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (d distSpaceTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (d distSpaceTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (d distSpaceTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -1508,19 +1509,19 @@ type customGetFailUpdate struct {
 
 func (c customGetFailUpdate) ID() string                      { return "custom-get-fail-update-tx" }
 func (c customGetFailUpdate) Options() dal.TransactionOptions { return nil }
-func (c customGetFailUpdate) Get(_ context.Context, r dal.Record) error {
+func (c customGetFailUpdate) Get(_ context.Context, r record.Record) error {
 	r.SetError(nil)
 	if d, ok := r.Data().(*dbo4trackus.TrackerDbo); ok {
 		*d = *c.data
 	}
 	return nil
 }
-func (c customGetFailUpdate) GetMulti(_ context.Context, records []dal.Record) error {
+func (c customGetFailUpdate) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -1530,27 +1531,29 @@ func (c customGetFailUpdate) GetMulti(_ context.Context, records []dal.Record) e
 	}
 	return nil
 }
-func (c customGetFailUpdate) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (c customGetFailUpdate) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (c customGetFailUpdate) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (c customGetFailUpdate) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (c customGetFailUpdate) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (c customGetFailUpdate) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (c customGetFailUpdate) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c customGetFailUpdate) Set(_ context.Context, _ record.Record) error        { return nil }
+func (c customGetFailUpdate) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (c customGetFailUpdate) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (c customGetFailUpdate) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (c customGetFailUpdate) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (c customGetFailUpdate) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c customGetFailUpdate) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return errors.New("update failed")
 }
-func (c customGetFailUpdate) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (c customGetFailUpdate) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (c customGetFailUpdate) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (c customGetFailUpdate) Delete(_ context.Context, _ *record.Key) error        { return nil }
+func (c customGetFailUpdate) DeleteMulti(_ context.Context, _ []*record.Key) error { return nil }
+func (c customGetFailUpdate) Exists(_ context.Context, _ *record.Key) (bool, error) {
+	return false, nil
+}
 func (c customGetFailUpdate) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -1584,11 +1587,11 @@ type sourceTrackerWithEntriesTx struct {
 
 func (s sourceTrackerWithEntriesTx) ID() string                      { return "source-tracker-entries-tx" }
 func (s sourceTrackerWithEntriesTx) Options() dal.TransactionOptions { return nil }
-func (s sourceTrackerWithEntriesTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (s sourceTrackerWithEntriesTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (s sourceTrackerWithEntriesTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (s sourceTrackerWithEntriesTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		// SetError(nil) first so Data() becomes accessible without panic.
 		r.SetError(nil)
@@ -1606,32 +1609,32 @@ func (s sourceTrackerWithEntriesTx) GetMulti(_ context.Context, records []dal.Re
 			// Non-source tracker (target) keeps its pre-set data; just mark as existing.
 		} else {
 			// Non-tracker records (SpaceModule, Space) are marked not-found.
-			r.SetError(dal.ErrRecordNotFound)
+			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (s sourceTrackerWithEntriesTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (s sourceTrackerWithEntriesTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (s sourceTrackerWithEntriesTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (s sourceTrackerWithEntriesTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceTrackerWithEntriesTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (s sourceTrackerWithEntriesTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (s sourceTrackerWithEntriesTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceTrackerWithEntriesTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceTrackerWithEntriesTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceTrackerWithEntriesTx) Delete(_ context.Context, _ *dal.Key) error        { return nil }
-func (s sourceTrackerWithEntriesTx) DeleteMulti(_ context.Context, _ []*dal.Key) error { return nil }
-func (s sourceTrackerWithEntriesTx) Exists(_ context.Context, _ *dal.Key) (bool, error) {
+func (s sourceTrackerWithEntriesTx) Delete(_ context.Context, _ *record.Key) error        { return nil }
+func (s sourceTrackerWithEntriesTx) DeleteMulti(_ context.Context, _ []*record.Key) error { return nil }
+func (s sourceTrackerWithEntriesTx) Exists(_ context.Context, _ *record.Key) (bool, error) {
 	return false, nil
 }
 func (s sourceTrackerWithEntriesTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {

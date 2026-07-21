@@ -6,7 +6,8 @@ import (
 	"slices"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/const4trackus"
@@ -56,7 +57,7 @@ func AddTrackerPoint(ctx facade.ContextWithUser, request AddEntryRequest) (respo
 }
 
 func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.ReadwriteTransaction, params *dal4trackus.TrackerWorkerParams) (response TrackerPointResult, err error) {
-	var recordsToGet []dal.Record
+	var recordsToGet []record.Record
 	if err = params.GetRecords(ctx, tx, recordsToGet...); err != nil {
 		return
 	}

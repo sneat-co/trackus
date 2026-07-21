@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -24,14 +24,14 @@ type pulseContactTx struct {
 	contactID string
 }
 
-func (c pulseContactTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (c pulseContactTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
 
 // GetMulti seeds the space record (so membership passes) and preserves any pre-loaded
 // records (e.g. the trackus space-module record carrying the pulse config).
-func (c pulseContactTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (c pulseContactTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		// A fresh record (no error yet) panics on Exists(); a pre-loaded one does not.
 		fresh := isFreshRecord(r)
@@ -42,14 +42,14 @@ func (c pulseContactTx) GetMulti(_ context.Context, records []dal.Record) error 
 		if d, ok := r.Data().(*dbo4spaceus.SpaceDbo); ok {
 			seedValidSpaceDbo(d, "user1")
 		} else {
-			r.SetError(dal.ErrRecordNotFound)
+			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
 }
 
 // isFreshRecord reports whether a record has never had its error/data set (calling Exists panics).
-func isFreshRecord(r dal.Record) (fresh bool) {
+func isFreshRecord(r record.Record) (fresh bool) {
 	defer func() {
 		if rec := recover(); rec != nil {
 			fresh = true

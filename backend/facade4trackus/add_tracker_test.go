@@ -7,7 +7,8 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
@@ -26,7 +27,7 @@ type sourceGetTx struct {
 
 func (s sourceGetTx) ID() string                      { return "source-get-tx" }
 func (s sourceGetTx) Options() dal.TransactionOptions { return nil }
-func (s sourceGetTx) Get(_ context.Context, r dal.Record) error {
+func (s sourceGetTx) Get(_ context.Context, r record.Record) error {
 	key := r.Key()
 	if key.ID == s.trackerID {
 		// Must call SetError(nil) before accessing Data() to avoid panic on fresh records.
@@ -34,15 +35,15 @@ func (s sourceGetTx) Get(_ context.Context, r dal.Record) error {
 		*(r.Data().(*dbo4trackus.TrackerDbo)) = *s.data
 		return nil
 	}
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (s sourceGetTx) GetMulti(ctx context.Context, records []dal.Record) error {
+func (s sourceGetTx) GetMulti(ctx context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -52,27 +53,27 @@ func (s sourceGetTx) GetMulti(ctx context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (s sourceGetTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (s sourceGetTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (s sourceGetTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (s sourceGetTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (s sourceGetTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (s sourceGetTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (s sourceGetTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceGetTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (s sourceGetTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (s sourceGetTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceGetTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceGetTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceGetTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (s sourceGetTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (s sourceGetTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (s sourceGetTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (s sourceGetTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (s sourceGetTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (s sourceGetTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (s sourceGetTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (s sourceGetTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -239,7 +240,7 @@ func TestAddTrackerTx(t *testing.T) {
 		// Build tracker params directly so Tracker is pre-seeded as existing.
 		moduleParams := buildTrackusSpaceWorkerParams(addTrackerTestSpaceID, spaceModuleDbo, true)
 		trackerKey := dal4trackus.NewTrackerKey(addTrackerTestSpaceID, "tracker1")
-		trackerRecord := dal.NewRecordWithData(trackerKey, trackerDbo)
+		trackerRecord := record.NewRecordWithData(trackerKey, trackerDbo)
 		trackerRecord.SetError(nil)
 		moduleParams.SpaceModuleEntry.Record.SetError(nil)
 

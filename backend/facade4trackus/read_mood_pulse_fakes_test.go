@@ -7,6 +7,7 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -28,7 +29,7 @@ type readPulseTx struct {
 func (readPulseTx) ID() string                      { return "read-pulse-tx" }
 func (readPulseTx) Options() dal.TransactionOptions { return nil }
 
-func (c readPulseTx) Get(_ context.Context, r dal.Record) error {
+func (c readPulseTx) Get(_ context.Context, r record.Record) error {
 	r.SetError(nil)
 	switch d := r.Data().(type) {
 	case *dbo4trackus.TrackerDbo:
@@ -37,11 +38,11 @@ func (c readPulseTx) Get(_ context.Context, r dal.Record) error {
 		}
 		return nil
 	}
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
 
-func (c readPulseTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (c readPulseTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		// SetError(nil) before Data() so a fresh record does not panic on access.
 		r.SetError(nil)
@@ -50,7 +51,7 @@ func (c readPulseTx) GetMulti(_ context.Context, records []dal.Record) error {
 			seedValidSpaceDbo(d, c.userID)
 		default:
 			// Space-module (trackus) record with no config → treat as not-found.
-			r.SetError(dal.ErrRecordNotFound)
+			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
@@ -68,7 +69,7 @@ func seedValidSpaceDbo(d *dbo4spaceus.SpaceDbo, userID string) {
 	d.Version = 1
 	d.UserIDs = []string{userID}
 }
-func (readPulseTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (readPulseTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (readPulseTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, nil
 }
