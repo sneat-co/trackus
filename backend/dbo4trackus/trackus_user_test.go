@@ -9,7 +9,7 @@ package dbo4trackus
 import (
 	"testing"
 
-	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 )
 
@@ -20,12 +20,12 @@ func TestNewTrackusUserKey(t *testing.T) {
 	tests := []struct {
 		name string
 		args args
-		want *dal.Key
+		want *record.Key
 	}{
 		{
 			name: "basic",
 			args: args{userID: "user1"},
-			want: dal.NewKeyWithParentAndID(dal.NewKeyWithID("users", "user1"), "ext", const4trackus.ExtensionID),
+			want: record.NewKeyWithParentAndID(record.NewKeyWithID("users", "user1"), "ext", const4trackus.ExtensionID),
 		},
 		// Note: Empty userID is not supported by dbo4userus.NewUserKey as it panics with "userID is empty value"
 	}

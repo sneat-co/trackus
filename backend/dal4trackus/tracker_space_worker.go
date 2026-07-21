@@ -5,7 +5,8 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/dto4trackus"
 	"github.com/strongo/logus"
@@ -17,7 +18,7 @@ type TrackerWorkerParams struct {
 	TrackerUpdates []update.Update
 }
 
-func (v TrackerWorkerParams) GetRecords(ctx context.Context, tx dal.ReadwriteTransaction, records ...dal.Record) (err error) {
+func (v TrackerWorkerParams) GetRecords(ctx context.Context, tx dal.ReadwriteTransaction, records ...record.Record) (err error) {
 	return v.TrackusSpaceWorkerParams.GetRecords(ctx, tx, v.Tracker.Record)
 }
 

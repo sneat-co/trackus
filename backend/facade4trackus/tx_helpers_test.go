@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
 	"github.com/dal-go/dalgo/recordset"
-	"github.com/dal-go/dalgo/update"
+	dalrecord "github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -45,7 +45,7 @@ func buildTrackusSpaceWorkerParams(
 	if spaceModuleExists {
 		params.SpaceModuleEntry.Record.SetError(nil)
 	} else {
-		params.SpaceModuleEntry.Record.SetError(dal.ErrRecordNotFound)
+		params.SpaceModuleEntry.Record.SetError(dalrecord.ErrRecordNotFound)
 	}
 	return params
 }
@@ -62,11 +62,11 @@ func buildTrackerWorkerParams(
 	moduleParams := buildTrackusSpaceWorkerParams(spaceID, spaceModuleDbo, spaceModuleExists)
 
 	trackerKey := dal4trackus.NewTrackerKey(spaceID, trackerID)
-	trackerEntry := record.NewDataWithID(trackerID, trackerKey, trackerDbo)
+	trackerEntry := dalrecord.NewDataWithID(trackerID, trackerKey, trackerDbo)
 	if trackerExists {
 		trackerEntry.Record.SetError(nil)
 	} else {
-		trackerEntry.Record.SetError(dal.ErrRecordNotFound)
+		trackerEntry.Record.SetError(dalrecord.ErrRecordNotFound)
 	}
 
 	return &dal4trackus.TrackerWorkerParams{
@@ -83,16 +83,16 @@ type fixedIDInsertTx struct {
 
 func (f fixedIDInsertTx) ID() string                      { return "fixed-id-tx" }
 func (f fixedIDInsertTx) Options() dal.TransactionOptions { return nil }
-func (f fixedIDInsertTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (f fixedIDInsertTx) Get(_ context.Context, r dalrecord.Record) error {
+	r.SetError(dalrecord.ErrRecordNotFound)
+	return dalrecord.ErrRecordNotFound
 }
-func (f fixedIDInsertTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (f fixedIDInsertTx) GetMulti(_ context.Context, records []dalrecord.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(dalrecord.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -102,29 +102,29 @@ func (f fixedIDInsertTx) GetMulti(_ context.Context, records []dal.Record) error
 	}
 	return nil
 }
-func (f fixedIDInsertTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (f fixedIDInsertTx) Insert(_ context.Context, r dalrecord.Record, _ ...dal.InsertOption) error {
 	// Assign our fixed ID to the key so the caller can detect it.
 	r.Key().ID = f.id
 	r.SetError(nil)
 	return nil
 }
-func (f fixedIDInsertTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (f fixedIDInsertTx) InsertMulti(_ context.Context, _ []dalrecord.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (f fixedIDInsertTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (f fixedIDInsertTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (f fixedIDInsertTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (f fixedIDInsertTx) Set(_ context.Context, _ dalrecord.Record) error        { return nil }
+func (f fixedIDInsertTx) SetMulti(_ context.Context, _ []dalrecord.Record) error { return nil }
+func (f fixedIDInsertTx) Update(_ context.Context, _ *dalrecord.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f fixedIDInsertTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (f fixedIDInsertTx) UpdateRecord(_ context.Context, _ dalrecord.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f fixedIDInsertTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (f fixedIDInsertTx) UpdateMulti(_ context.Context, _ []*dalrecord.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (f fixedIDInsertTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (f fixedIDInsertTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (f fixedIDInsertTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (f fixedIDInsertTx) Delete(_ context.Context, _ *dalrecord.Key) error         { return nil }
+func (f fixedIDInsertTx) DeleteMulti(_ context.Context, _ []*dalrecord.Key) error  { return nil }
+func (f fixedIDInsertTx) Exists(_ context.Context, _ *dalrecord.Key) (bool, error) { return false, nil }
 func (f fixedIDInsertTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }
@@ -140,32 +140,32 @@ type errGetMultiTx struct {
 
 func (e errGetMultiTx) ID() string                      { return "err-get-multi-tx" }
 func (e errGetMultiTx) Options() dal.TransactionOptions { return nil }
-func (e errGetMultiTx) Get(_ context.Context, r dal.Record) error {
+func (e errGetMultiTx) Get(_ context.Context, r dalrecord.Record) error {
 	r.SetError(e.err)
 	return e.err
 }
-func (e errGetMultiTx) GetMulti(_ context.Context, _ []dal.Record) error { return e.err }
-func (e errGetMultiTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (e errGetMultiTx) GetMulti(_ context.Context, _ []dalrecord.Record) error { return e.err }
+func (e errGetMultiTx) Insert(_ context.Context, r dalrecord.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (e errGetMultiTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (e errGetMultiTx) InsertMulti(_ context.Context, _ []dalrecord.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (e errGetMultiTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (e errGetMultiTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (e errGetMultiTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetMultiTx) Set(_ context.Context, _ dalrecord.Record) error        { return nil }
+func (e errGetMultiTx) SetMulti(_ context.Context, _ []dalrecord.Record) error { return nil }
+func (e errGetMultiTx) Update(_ context.Context, _ *dalrecord.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetMultiTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetMultiTx) UpdateRecord(_ context.Context, _ dalrecord.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetMultiTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (e errGetMultiTx) UpdateMulti(_ context.Context, _ []*dalrecord.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (e errGetMultiTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (e errGetMultiTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (e errGetMultiTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (e errGetMultiTx) Delete(_ context.Context, _ *dalrecord.Key) error         { return nil }
+func (e errGetMultiTx) DeleteMulti(_ context.Context, _ []*dalrecord.Key) error  { return nil }
+func (e errGetMultiTx) Exists(_ context.Context, _ *dalrecord.Key) (bool, error) { return false, nil }
 func (e errGetMultiTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, errors.New("not implemented")
 }

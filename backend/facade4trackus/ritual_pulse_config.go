@@ -4,7 +4,8 @@ import (
 	"context"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
@@ -36,7 +37,7 @@ func GetRitualPulseConfig(ctx context.Context, request dto4trackus.GetRitualPuls
 		return
 	}
 	var space dal4trackus.TrackusSpaceEntry
-	if space, err = GetTrackusSpace(ctx, request.SpaceID); err != nil && !dal.IsNotFound(err) {
+	if space, err = GetTrackusSpace(ctx, request.SpaceID); err != nil && !record.IsNotFound(err) {
 		return
 	}
 	err = nil

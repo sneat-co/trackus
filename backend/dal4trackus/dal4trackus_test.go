@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/mocks/mock_dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
@@ -230,7 +230,7 @@ func TestApplyTrackerUpdates(t *testing.T) {
 		tx := mock_dal.NewMockReadwriteTransaction(ctrl)
 		params := newParams()
 		// Mark as retrieved (not found) so Exists() works without panic
-		params.Tracker.Record.SetError(dal.ErrRecordNotFound)
+		params.Tracker.Record.SetError(record.ErrRecordNotFound)
 		params.Tracker.Record.MarkAsChanged()
 		tx.EXPECT().Insert(gomock.Any(), gomock.Any()).Return(nil)
 		err := applyTrackerUpdates(ctx, tx, params)
@@ -240,7 +240,7 @@ func TestApplyTrackerUpdates(t *testing.T) {
 	t.Run("changed, not exists → insert error", func(t *testing.T) {
 		tx := mock_dal.NewMockReadwriteTransaction(ctrl)
 		params := newParams()
-		params.Tracker.Record.SetError(dal.ErrRecordNotFound)
+		params.Tracker.Record.SetError(record.ErrRecordNotFound)
 		params.Tracker.Record.MarkAsChanged()
 		tx.EXPECT().Insert(gomock.Any(), gomock.Any()).Return(errors.New("insert error"))
 		err := applyTrackerUpdates(ctx, tx, params)

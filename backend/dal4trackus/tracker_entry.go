@@ -1,8 +1,7 @@
 package dal4trackus
 
 import (
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/const4trackus"
@@ -10,7 +9,7 @@ import (
 	"github.com/strongo/validation"
 )
 
-type TrackerEntry record.DataWithID[string, *dbo4trackus.TrackerDbo]
+type TrackerEntry dalrecord.DataWithID[string, *dbo4trackus.TrackerDbo]
 
 func (v TrackerEntry) Validate() error {
 	if !const4trackus.IsStandardTrackerID(v.ID) && v.Data.Title == "" {
@@ -19,7 +18,7 @@ func (v TrackerEntry) Validate() error {
 	return v.Data.Validate()
 }
 
-func NewTrackerKey(spaceID coretypes.SpaceID, trackerID string) *dal.Key {
+func NewTrackerKey(spaceID coretypes.SpaceID, trackerID string) *dalrecord.Key {
 	if trackerID == "" {
 		return dbo4spaceus.NewSpaceModuleItemIncompleteKey[string](spaceID, const4trackus.ExtensionID, const4trackus.TrackersCollection)
 	}
@@ -38,6 +37,6 @@ func NewTrackerEntryWithData(spaceID coretypes.SpaceID, trackerID string, data *
 	}
 	tracker.Key = key
 	tracker.Data = data
-	tracker.Record = dal.NewRecordWithData(key, data)
+	tracker.Record = dalrecord.NewRecordWithData(key, data)
 	return
 }

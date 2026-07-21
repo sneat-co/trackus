@@ -7,7 +7,8 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/const4trackus"
@@ -38,16 +39,16 @@ type contactGetTx struct {
 
 func (c contactGetTx) ID() string                      { return "contact-get-tx" }
 func (c contactGetTx) Options() dal.TransactionOptions { return nil }
-func (c contactGetTx) Get(_ context.Context, r dal.Record) error {
-	r.SetError(dal.ErrRecordNotFound)
-	return dal.ErrRecordNotFound
+func (c contactGetTx) Get(_ context.Context, r record.Record) error {
+	r.SetError(record.ErrRecordNotFound)
+	return record.ErrRecordNotFound
 }
-func (c contactGetTx) GetMulti(_ context.Context, records []dal.Record) error {
+func (c contactGetTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
 		func() {
 			defer func() {
 				if rec := recover(); rec != nil {
-					r.SetError(dal.ErrRecordNotFound)
+					r.SetError(record.ErrRecordNotFound)
 				}
 			}()
 			if r.Exists() {
@@ -57,27 +58,27 @@ func (c contactGetTx) GetMulti(_ context.Context, records []dal.Record) error {
 	}
 	return nil
 }
-func (c contactGetTx) Insert(_ context.Context, r dal.Record, _ ...dal.InsertOption) error {
+func (c contactGetTx) Insert(_ context.Context, r record.Record, _ ...dal.InsertOption) error {
 	r.SetError(nil)
 	return nil
 }
-func (c contactGetTx) InsertMulti(_ context.Context, _ []dal.Record, _ ...dal.InsertOption) error {
+func (c contactGetTx) InsertMulti(_ context.Context, _ []record.Record, _ ...dal.InsertOption) error {
 	return nil
 }
-func (c contactGetTx) Set(_ context.Context, _ dal.Record) error        { return nil }
-func (c contactGetTx) SetMulti(_ context.Context, _ []dal.Record) error { return nil }
-func (c contactGetTx) Update(_ context.Context, _ *dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTx) Set(_ context.Context, _ record.Record) error        { return nil }
+func (c contactGetTx) SetMulti(_ context.Context, _ []record.Record) error { return nil }
+func (c contactGetTx) Update(_ context.Context, _ *record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTx) UpdateRecord(_ context.Context, _ dal.Record, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTx) UpdateRecord(_ context.Context, _ record.Record, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTx) UpdateMulti(_ context.Context, _ []*dal.Key, _ []update.Update, _ ...dal.Precondition) error {
+func (c contactGetTx) UpdateMulti(_ context.Context, _ []*record.Key, _ []update.Update, _ ...dal.Precondition) error {
 	return nil
 }
-func (c contactGetTx) Delete(_ context.Context, _ *dal.Key) error         { return nil }
-func (c contactGetTx) DeleteMulti(_ context.Context, _ []*dal.Key) error  { return nil }
-func (c contactGetTx) Exists(_ context.Context, _ *dal.Key) (bool, error) { return false, nil }
+func (c contactGetTx) Delete(_ context.Context, _ *record.Key) error         { return nil }
+func (c contactGetTx) DeleteMulti(_ context.Context, _ []*record.Key) error  { return nil }
+func (c contactGetTx) Exists(_ context.Context, _ *record.Key) (bool, error) { return false, nil }
 func (c contactGetTx) ExecuteQueryToRecordsReader(_ context.Context, _ dal.Query) (dal.RecordsReader, error) {
 	return nil, nil
 }

@@ -4,7 +4,8 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
@@ -23,7 +24,7 @@ func archiveTrackerTx(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, p
 	if err = params.GetRecords(ctx, tx); err != nil {
 		return
 	}
-	if trackusSpaceErr := params.SpaceModuleEntry.Record.Error(); trackusSpaceErr != nil && !dal.IsNotFound(trackusSpaceErr) {
+	if trackusSpaceErr := params.SpaceModuleEntry.Record.Error(); trackusSpaceErr != nil && !record.IsNotFound(trackusSpaceErr) {
 		return fmt.Errorf("failed to get trackus space record: %w", trackusSpaceErr)
 	}
 	if params.SpaceModuleEntry.Record.Exists() || const4trackus.IsStandardTrackerID(params.Tracker.ID) {
