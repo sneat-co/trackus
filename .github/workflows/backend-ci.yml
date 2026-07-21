@@ -70,7 +70,10 @@ jobs:
     # Standard Go CI performs lint, test, and build, then tags backend/v* on
     # successful pushes to main. It needs this org token for private modules
     # and for writing the release tag.
-    uses: strongo/cicd/.github/workflows/workflow.yml@main
+    # Pin the validated reusable workflow revision. Advancing this requires
+    # reviewing newly introduced third-party Actions against this repository's
+    # Actions allowlist first.
+    uses: strongo/cicd/.github/workflows/workflow.yml@63952f8f48296bf5cbce9c91be579827b7b9cd06
     permissions:
       contents: write
     secrets:
