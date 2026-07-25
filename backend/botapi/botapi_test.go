@@ -27,8 +27,13 @@ import (
 // Trackus itself owns (a space + trackus records).
 type autoContactResolver struct{}
 
+// noContactUserID is a sentinel userID that deterministically has no
+// Contactus contact in any space, for tests covering "caller has no
+// contact" without needing a per-test resolver swap.
+const noContactUserID = "user-with-no-contact"
+
 func (autoContactResolver) ContactIDByUser(_ context.Context, _ dal.ReadTransaction, _ coretypes.SpaceID, userID string) (string, error) {
-	if userID == "" {
+	if userID == "" || userID == noContactUserID {
 		return "", nil
 	}
 	return "contact-" + userID, nil
@@ -63,6 +68,29 @@ func seedSpace(t *testing.T, ctx context.Context, db dal.DB, spaceID coretypes.S
 	space.Data.CreatedBy = userID
 	space.Data.UpdatedAt = now
 	space.Data.UpdatedBy = userID
+	space.Data.Version = 1
+	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		return tx.Insert(ctx, space.Record)
+	})
+	if err != nil {
+		t.Fatalf("failed to seed space %q: %v", spaceID, err)
+	}
+}
+
+// seedSpaceUsers is seedSpace for more than one member, for scenarios
+// covering a tracker shared by several contacts in the same space (e.g. a
+// family).
+func seedSpaceUsers(t *testing.T, ctx context.Context, db dal.DB, spaceID coretypes.SpaceID, userIDs ...string) {
+	t.Helper()
+	space := dbo4spaceus.NewSpaceEntry(spaceID)
+	now := time.Now()
+	space.Data.Type = coretypes.SpaceTypeFamily
+	space.Data.Status = dbmodels.StatusActive
+	space.Data.UserIDs = userIDs
+	space.Data.CreatedAt = now
+	space.Data.CreatedBy = userIDs[0]
+	space.Data.UpdatedAt = now
+	space.Data.UpdatedBy = userIDs[0]
 	space.Data.Version = 1
 	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		return tx.Insert(ctx, space.Record)
@@ -239,5 +267,92 @@ func TestPort_CreateTracker_ThenAddEntry(t *testing.T) {
 	}
 	if port.IsTrackerNotFound(err) {
 		t.Error("IsTrackerNotFound should be false for a nil error")
+	}
+}
+
+// TestPort_GetTracker_ScopedToCallerContact covers the fix for a tracker
+// shared by more than one contact (e.g. a family push-ups tracker): each
+// caller's view and running total must be their own, never the household's.
+func TestPort_GetTracker_ScopedToCallerContact(t *testing.T) {
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+	const spaceID coretypes.SpaceID = "space5family"
+	const user1 = "user1"
+	const user2 = "user2"
+	seedSpaceUsers(t, ctx, db, spaceID, user1, user2)
+
+	port := botapi.NewPort()
+
+	result1, err := port.AddEntry(ctx, user1, convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(20),
+	})
+	if err != nil {
+		t.Fatalf("AddEntry(user1) error = %v", err)
+	}
+	if result1.Total != 20 {
+		t.Errorf("user1 Total = %v, want 20 (must not include user2, who hasn't recorded yet)", result1.Total)
+	}
+
+	result2, err := port.AddEntry(ctx, user2, convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(15),
+	})
+	if err != nil {
+		t.Fatalf("AddEntry(user2) error = %v", err)
+	}
+	if result2.Total != 15 {
+		t.Errorf("user2 Total = %v, want 15 (must not include user1's 20)", result2.Total)
+	}
+
+	// user1's total must still read 20, unaffected by user2's entry.
+	tracker1, err := port.GetTracker(ctx, user1, string(spaceID), const4trackus.PushUpsTrackerID)
+	if err != nil {
+		t.Fatalf("GetTracker(user1) error = %v", err)
+	}
+	if len(tracker1.Entries) != 1 {
+		t.Fatalf("user1 expected 1 entry (their own), got %d: %+v", len(tracker1.Entries), tracker1.Entries)
+	}
+	if got := tracker1.Entries[0].Value; got != convo4trackus.IntValue(20) {
+		t.Errorf("user1 entry value = %+v, want IntValue(20)", got)
+	}
+
+	tracker2, err := port.GetTracker(ctx, user2, string(spaceID), const4trackus.PushUpsTrackerID)
+	if err != nil {
+		t.Fatalf("GetTracker(user2) error = %v", err)
+	}
+	if len(tracker2.Entries) != 1 {
+		t.Fatalf("user2 expected 1 entry (their own), got %d: %+v", len(tracker2.Entries), tracker2.Entries)
+	}
+	if got := tracker2.Entries[0].Value; got != convo4trackus.IntValue(15) {
+		t.Errorf("user2 entry value = %+v, want IntValue(15)", got)
+	}
+}
+
+// TestPort_GetTracker_NoContact_ReturnsOwnEmptyView covers a caller who has
+// no Contactus contact in the space: GetTracker must return their own
+// (empty) view rather than falling back to another contact's entries.
+func TestPort_GetTracker_NoContact_ReturnsOwnEmptyView(t *testing.T) {
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+	const spaceID coretypes.SpaceID = "space6nocontact"
+	const owner = "user1"
+	seedSpaceUsers(t, ctx, db, spaceID, owner, noContactUserID)
+
+	port := botapi.NewPort()
+	if _, err := port.AddEntry(ctx, owner, convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(20),
+	}); err != nil {
+		t.Fatalf("AddEntry(owner) error = %v", err)
+	}
+
+	tracker, err := port.GetTracker(ctx, noContactUserID, string(spaceID), const4trackus.PushUpsTrackerID)
+	if err != nil {
+		t.Fatalf("GetTracker(no-contact caller) error = %v", err)
+	}
+	if len(tracker.Entries) != 0 {
+		t.Errorf("expected an empty view for a caller with no contact, got %d entries: %+v", len(tracker.Entries), tracker.Entries)
 	}
 }

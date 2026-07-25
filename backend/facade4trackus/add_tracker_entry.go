@@ -66,7 +66,7 @@ func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.Read
 	}
 	if !params.Tracker.Record.Exists() {
 		if const4trackus.IsStandardTrackerID(request.TrackerID) {
-			trackerBrief := getStandardTrackerBrief(request.TrackerID)
+			trackerBrief := GetStandardTrackerBrief(request.TrackerID)
 			params.Tracker.Data.TrackerBase = trackerBrief.TrackerBase
 			// Carry the measurement type onto the tracker record too, not just
 			// onto the space module's brief below. TrackerDbo embeds

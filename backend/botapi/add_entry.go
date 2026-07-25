@@ -51,7 +51,20 @@ func (Port) AddEntry(ctx context.Context, userID string, request convo4trackus.A
 	if err != nil {
 		return convo4trackus.EntryResult{}, err
 	}
-	return entryResult(request.TrackerID, result), nil
+
+	// facade4trackus.AddTrackerPoint resolves TrackByID (userID, above) to a
+	// contact ID internally but does not report which one it picked back to
+	// the caller, so the same resolution is repeated here via
+	// ResolveCallerContactID to scope Total below. By the time AddTrackerPoint
+	// has returned successfully, that resolution has already succeeded once
+	// (inside the same transaction that just committed the entry), so this is
+	// re-deriving an answer already known to exist, not a fresh authorization
+	// decision.
+	contactID, err := facade4trackus.ResolveCallerContactID(ctx, coretypes.SpaceID(request.SpaceID), userID)
+	if err != nil {
+		return convo4trackus.EntryResult{}, err
+	}
+	return entryResult(request.TrackerID, result, contactID), nil
 }
 
 // parseOptionalDate maps the port's optional ISO date onto a timestamp: an
@@ -69,16 +82,14 @@ func parseOptionalDate(date string) (time.Time, error) {
 // comment for why the raw tracker record alone is not reliable for a
 // standard tracker's first entry.
 //
-// Total is the sum of every recorded entry across ALL entities the tracker
-// knows about (not just the caller's own contact): facade4trackus resolves
-// TrackByID to a contact ID internally and does not report which one it
-// picked back to the caller, so botapi has no entity ref of its own to
-// filter by. For the common case this method targets — a personal tracker in
-// a space the caller is the only member tracking it — this is exactly the
-// caller's own total; a space where several contacts share one tracker (e.g.
-// a family fuel-cost tracker) would see a combined total instead of a
-// per-person one. Flagged here rather than guessed silently.
-func entryResult(trackerID string, result facade4trackus.TrackerPointResult) convo4trackus.EntryResult {
+// Total is the CALLING contact's own running total, not a sum across every
+// entity the tracker knows about: EntryResult.Total answers "how many have I
+// done", so a tracker shared by a family (e.g. a fuel-cost tracker) must not
+// add other members' points into the caller's own number — the same
+// first-person reasoning as GetTracker's entry scoping. contactID == "" (the
+// caller has no contact in this space) yields a zero total rather than
+// everyone's, for the same reason.
+func entryResult(trackerID string, result facade4trackus.TrackerPointResult, contactID string) convo4trackus.EntryResult {
 	entryType, title := trackerMeta(trackerID, result.Tracker.Data, result.TrackusSpace.Data.Trackers)
 	entryRes := convo4trackus.EntryResult{
 		TrackerID:    trackerID,
@@ -87,22 +98,25 @@ func entryResult(trackerID string, result facade4trackus.TrackerPointResult) con
 	}
 	if entryType.NumberKind == dbo4trackus.NumberKindSummable {
 		entryRes.IsSummable = true
-		entryRes.Total = sumAllEntries(result.Tracker.Data.Entries)
+		entryRes.Total = sumContactEntries(result.Tracker.Data.Entries, contactID)
 	}
 	return entryRes
 }
 
-// sumAllEntries totals every recorded point across every entity ref a
-// tracker has entries for.
-func sumAllEntries(entries map[string]map[string]dbo4trackus.TrackerPointBrief) float64 {
+// sumContactEntries totals only the recorded points under contactID's own
+// entity ref — see entryResult's doc comment for why. contactID == "" totals
+// to 0 rather than summing every contact's entries.
+func sumContactEntries(entries map[string]map[string]dbo4trackus.TrackerPointBrief, contactID string) float64 {
+	if contactID == "" {
+		return 0
+	}
+	entityRef := coretypes.NewEntityRef(string(dbo4trackus.TrackByContact), contactID)
 	var total float64
-	for _, byID := range entries {
-		for _, brief := range byID {
-			if brief.FloatValue != 0 {
-				total += brief.FloatValue
-			} else {
-				total += float64(brief.IntValue)
-			}
+	for _, brief := range entries[string(entityRef)] {
+		if brief.FloatValue != 0 {
+			total += brief.FloatValue
+		} else {
+			total += float64(brief.IntValue)
 		}
 	}
 	return total

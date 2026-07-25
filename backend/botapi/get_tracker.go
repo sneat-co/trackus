@@ -21,8 +21,8 @@ const maxRecentEntries = 20
 // whenLayout formats an entry's timestamp for conversational display.
 const whenLayout = "2006-01-02 15:04"
 
-// GetTracker returns a tracker and its recent entries over
-// facade4trackus.GetTracker.
+// GetTracker returns a tracker and the CALLING user's own recent entries
+// over facade4trackus.GetTracker.
 //
 // It also fetches the space's Trackus module entry via
 // facade4trackus.GetTrackusSpace purely to work around a gap in
@@ -34,17 +34,19 @@ const whenLayout = "2006-01-02 15:04"
 // succeeds using whatever entry-type metadata the raw tracker record itself
 // carries, rather than failing an otherwise-successful read.
 //
-// facade4trackus.GetTracker takes no user/contact identity and returns every
-// entity ref's entries together, so this reports entries across ALL
-// entities the tracker knows about (not filtered to the caller's own
-// contact) sorted most-recent-first. userID is accepted to satisfy
-// convo4trackus.Port and is available for a future per-caller filter, but is
-// not used to filter today: doing so would require resolving it to a
-// contact ID via facade4trackus.GetContactBriefs, which the task driving
-// this implementation did not ask for and which would silently change what
-// "recent entries" means for a tracker shared by more than one contact.
-// Flagged here rather than guessed silently.
-func (Port) GetTracker(ctx context.Context, _, spaceID, trackerID string) (convo4trackus.Tracker, error) {
+// Entries are scoped to userID's own Contactus contact, resolved via
+// facade4trackus.ResolveCallerContactID — the same resolution
+// facade4trackus.AddTrackerPoint performs when a caller tracks their own
+// contact. This is deliberate: a conversational "how many push-ups have I
+// done?" question is first-person. facade4trackus.GetTracker itself returns
+// every entity ref's entries together (a tracker shared by a family merges
+// everyone's measurements into one list), so without this filter a shared
+// tracker would answer "I" with the whole household's total. If the caller
+// has no contact in this space, ResolveCallerContactID returns "" and this
+// method returns the caller's own (empty) view rather than falling back to
+// everyone's entries — never silently widen a first-person question to
+// other people's data.
+func (Port) GetTracker(ctx context.Context, userID, spaceID, trackerID string) (convo4trackus.Tracker, error) {
 	tracker, err := facade4trackus.GetTracker(ctx, coretypes.SpaceID(spaceID), trackerID)
 	if err != nil {
 		return convo4trackus.Tracker{}, err
@@ -54,22 +56,32 @@ func (Port) GetTracker(ctx context.Context, _, spaceID, trackerID string) (convo
 		briefs = trackusSpace.Data.Trackers
 	}
 	entryType, title := trackerMeta(trackerID, tracker.Data, briefs)
+
+	contactID, err := facade4trackus.ResolveCallerContactID(ctx, coretypes.SpaceID(spaceID), userID)
+	if err != nil {
+		return convo4trackus.Tracker{}, err
+	}
+
 	return convo4trackus.Tracker{
 		TrackerID: trackerID,
 		Title:     title,
 		Unit:      string(entryType.UnitOfMeasure),
-		Entries:   recentEntries(tracker.Data, entryType.ValueType),
+		Entries:   callerEntries(tracker.Data, entryType.ValueType, contactID),
 	}, nil
 }
 
-// recentEntries flattens every entity ref's entries into one most-recent-
-// first slice, capped to maxRecentEntries. valueType comes from trackerMeta
-// rather than data.ValueType directly — see GetTracker's doc comment.
-func recentEntries(data *dbo4trackus.TrackerDbo, valueType dbo4trackus.ValueType) []convo4trackus.Entry {
-	var all []dbo4trackus.TrackerPointBriefAndID
-	for entityRef := range data.Entries {
-		all = append(all, data.GetEntries(coretypes.EntityRef(entityRef))...)
+// callerEntries returns valueType-typed, most-recent-first entries for
+// exactly one contact's entity ref, capped to maxRecentEntries. contactID ==
+// "" (the caller has no contact in this space) deliberately yields no
+// entries rather than every contact's — see GetTracker's doc comment.
+// valueType comes from trackerMeta rather than data.ValueType directly —
+// see trackerMeta's doc comment.
+func callerEntries(data *dbo4trackus.TrackerDbo, valueType dbo4trackus.ValueType, contactID string) []convo4trackus.Entry {
+	if contactID == "" {
+		return nil
 	}
+	entityRef := coretypes.NewEntityRef(string(dbo4trackus.TrackByContact), contactID)
+	all := data.GetEntries(entityRef)
 	// SortEntryBriefsByTimeStamp sorts ascending (oldest first), falling back to
 	// parsing the entry ID as a UnixMilli server timestamp when TimeStamp is
 	// zero — the same fallback GetTracker's own storage layer uses.

@@ -5,7 +5,13 @@ import (
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 )
 
-func getStandardTrackerBrief(id string) *dbo4trackus.TrackerBrief {
+// GetStandardTrackerBrief returns the canonical TrackerBrief for a
+// const4trackus standard tracker ID, or nil for an ID it does not recognise.
+// Exported so callers outside this package — such as the
+// backend/migrations data-repair job — can materialise/repair a standard
+// tracker using the one authoritative definition, instead of duplicating
+// this switch.
+func GetStandardTrackerBrief(id string) *dbo4trackus.TrackerBrief {
 	switch id {
 	case const4trackus.PushUpsTrackerID:
 		return &dbo4trackus.TrackerBrief{

@@ -72,7 +72,7 @@ func submitMoodPulseTx(
 
 	// Auto-create the standard mood-pulse tracker on first submission.
 	if !params.Tracker.Record.Exists() {
-		trackerBrief := getStandardTrackerBrief(params.Tracker.ID)
+		trackerBrief := GetStandardTrackerBrief(params.Tracker.ID)
 		params.Tracker.Data.TrackerBase = trackerBrief.TrackerBase
 		params.Tracker.Data.WithTrackerEntryType = trackerBrief.WithTrackerEntryType
 		params.Tracker.Data.Status = dbo4trackus.TrackerStatusActive

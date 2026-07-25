@@ -78,11 +78,11 @@ func (e errInsertTx) ExecuteQueryToRecordsetReader(_ context.Context, _ dal.Quer
 	return nil, errors.New("not implemented")
 }
 
-// ---- archiveTrackerTx: standard tracker not in getStandardTrackerBrief ----
+// ---- archiveTrackerTx: standard tracker not in GetStandardTrackerBrief ----
 
 // TestArchiveTrackerTx_StandardTrackerBriefIsNil covers line 45-48 in archive_tracker.go.
-// const4trackus.TestIntTrackerID is in standardTrackerIDs but NOT in getStandardTrackerBrief's switch,
-// so getStandardTrackerBrief returns nil → error branch at line 45-48 is hit.
+// const4trackus.TestIntTrackerID is in standardTrackerIDs but NOT in GetStandardTrackerBrief's switch,
+// so GetStandardTrackerBrief returns nil → error branch at line 45-48 is hit.
 func TestArchiveTrackerTx_StandardTrackerBriefIsNil(t *testing.T) {
 	userCtx := newTestUserCtx(context.Background(), "user1")
 	// Space module exists but does not have the tracker in active or archived maps.
@@ -93,7 +93,7 @@ func TestArchiveTrackerTx_StandardTrackerBriefIsNil(t *testing.T) {
 	params := buildTrackerWorkerParams("space1", const4trackus.TestIntTrackerID, spaceModuleDbo, true, trackerDbo, true)
 	err := archiveTrackerTx(userCtx, minimalTx{}, params)
 	if err == nil {
-		t.Error("expected error when getStandardTrackerBrief returns nil for _test_int")
+		t.Error("expected error when GetStandardTrackerBrief returns nil for _test_int")
 	}
 }
 
