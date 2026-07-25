@@ -1,8 +1,13 @@
 package botapi
 
 import (
+	"errors"
+	"fmt"
 	"testing"
 	"time"
+
+	"github.com/dal-go/record"
+	"github.com/strongo/validation"
 
 	"github.com/sneat-co/ext-trackus/backend/convo4trackus"
 	"github.com/sneat-co/trackus/backend/const4trackus"
@@ -120,5 +125,41 @@ func TestFormatWhen(t *testing.T) {
 	}
 	if got := formatWhen(dbo4trackus.TrackerPointBriefAndID{}); got != "" {
 		t.Errorf("formatWhen on an empty entry = %q, want empty", got)
+	}
+}
+
+// IsTrackerNotFound must recognise BOTH ways Trackus can say "no such tracker".
+// Matching only AddEntry's validation rejection left the friendly
+// tracker-not-found branch of a READ unreachable: GetTracker propagates a plain
+// record miss, so callers surfaced a raw storage error instead of the
+// clarification they had written.
+func TestIsTrackerNotFoundCoversBothPaths(t *testing.T) {
+	port := NewPort()
+
+	// (1) the write path's validation rejection
+	writeErr := validation.NewErrBadRequestFieldValue("trackerID", "requested tracker does not exist, ID=_nope")
+	if !port.IsTrackerNotFound(writeErr) {
+		t.Error("AddEntry's rejection must be recognised")
+	}
+
+	// (2) the read path's plain record miss
+	if !port.IsTrackerNotFound(record.ErrRecordNotFound) {
+		t.Error("GetTracker's record-not-found must be recognised")
+	}
+	if !port.IsTrackerNotFound(fmt.Errorf("get tracker: %w", record.ErrRecordNotFound)) {
+		t.Error("a wrapped record-not-found must be recognised")
+	}
+
+	// Neither an unrelated error nor a DIFFERENT field's validation error may
+	// be mistaken for a missing tracker.
+	for name, err := range map[string]error{
+		"nil":            nil,
+		"unrelated":      errors.New("boom"),
+		"other field":    validation.NewErrBadRequestFieldValue("spaceID", "bad"),
+		"missing record": validation.NewErrRecordIsMissingRequiredField("trackerID"),
+	} {
+		if port.IsTrackerNotFound(err) {
+			t.Errorf("%s must not be read as a missing tracker", name)
+		}
 	}
 }

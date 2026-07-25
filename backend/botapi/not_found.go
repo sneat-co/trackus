@@ -5,11 +5,22 @@ package botapi
 import (
 	"errors"
 
+	"github.com/dal-go/record"
 	"github.com/strongo/validation"
 )
 
-// IsTrackerNotFound reports whether err is facade4trackus.AddTrackerPoint's
-// "requested tracker does not exist" rejection.
+// IsTrackerNotFound reports whether err means "that tracker does not exist",
+// from EITHER path that can say so.
+//
+// There are two, and matching only the first left the friendly
+// tracker-not-found branch of a read unreachable:
+//
+//  1. AddTrackerPoint rejects an unknown NON-standard tracker ID with a
+//     validation error (detailed below).
+//  2. GetTracker simply propagates db.Get's record-not-found, because a
+//     missing tracker document is an ordinary miss rather than a validation
+//     failure. Callers that only recognised (1) surfaced a raw storage error
+//     to the user on a read instead of the clarification they had written.
 //
 // That error is produced in add_tracker_entry.go's addTrackerPointTx as:
 //
@@ -28,6 +39,14 @@ import (
 // if its wording ever changed to mention "trackerID" more directly, and it
 // breaks silently on any upstream wording change instead of failing loudly.
 func (Port) IsTrackerNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	// (2) a plain record miss from the read path.
+	if record.IsNotFound(err) {
+		return true
+	}
+	// (1) the write path's validation rejection.
 	var fieldErr validation.ErrBadFieldValue
 	return errors.As(err, &fieldErr) && fieldErr.Field == "trackerID" && validation.IsBadRequestError(err)
 }
