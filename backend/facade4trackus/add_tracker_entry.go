@@ -66,22 +66,18 @@ func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.Read
 	}
 	if !params.Tracker.Record.Exists() {
 		if const4trackus.IsStandardTrackerID(request.TrackerID) {
-			trackerBrief := GetStandardTrackerBrief(request.TrackerID)
-			params.Tracker.Data.TrackerBase = trackerBrief.TrackerBase
-			// Carry the measurement type onto the tracker record too, not just
-			// onto the space module's brief below. TrackerDbo embeds
-			// WithTrackerEntryBriefs (hence WithTrackerEntryType), and its
-			// Validate requires valueType and status — so materialising a
-			// standard tracker from TrackerBase alone persisted a record that
-			// its own Validate rejects, and that could not tell an int
-			// measurement from a float when read back.
-			params.Tracker.Data.WithTrackerEntryType = trackerBrief.WithTrackerEntryType
-			params.Tracker.Data.Status = dbo4trackus.TrackerStatusActive
-			params.Tracker.Record.MarkAsChanged()
-			if params.SpaceModuleEntry.Data.Trackers == nil {
-				params.SpaceModuleEntry.Data.Trackers = make(map[string]*dbo4trackus.TrackerBrief, 1)
+			// One function owns writing the definition to BOTH destinations and
+			// validates before we persist — see dbo4trackus.MaterialiseTracker
+			// for why these two writes are no longer hand-rolled here.
+			if params.SpaceModuleEntry.Data.Trackers, err = dbo4trackus.MaterialiseTracker(
+				request.TrackerID,
+				GetStandardTrackerBrief(request.TrackerID),
+				params.Tracker.Data,
+				params.SpaceModuleEntry.Data.Trackers,
+			); err != nil {
+				return
 			}
-			params.SpaceModuleEntry.Data.Trackers[request.TrackerID] = trackerBrief
+			params.Tracker.Record.MarkAsChanged()
 			params.SpaceModuleEntry.Record.MarkAsChanged()
 		} else {
 			err = validation.NewErrBadRequestFieldValue("trackerID", "requested tracker does not exist, ID="+request.TrackerID)
