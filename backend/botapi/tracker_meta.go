@@ -38,7 +38,7 @@ func trackerMeta(trackerID string, tracker *dbo4trackus.TrackerDbo, briefs map[s
 		if brief.Title != "" {
 			title = brief.Title
 		}
-		if brief.WithTrackerEntryType.ValueType != "" {
+		if brief.ValueType != "" {
 			entryType = brief.WithTrackerEntryType
 		}
 	}
