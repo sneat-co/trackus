@@ -110,6 +110,46 @@ func TestAddTrackerPointTx(t *testing.T) {
 		}
 	})
 
+	// Materialising a standard tracker must produce a COMPLETE record, not just
+	// its TrackerBase. TrackerDbo embeds WithTrackerEntryBriefs and its Validate
+	// requires valueType and status, so copying TrackerBase alone persisted a
+	// record that its own Validate rejects — and that could not tell an int
+	// measurement from a float when read back. The sibling
+	// tracker_not_found_standard_id_auto_creates case only asserted "no error",
+	// which is why this went unnoticed.
+	t.Run("tracker_not_found_standard_id_materialises_a_valid_record", func(t *testing.T) {
+		spaceModuleDbo := &dbo4trackus.TrackusSpaceDbo{}
+		trackerDbo := &dbo4trackus.TrackerDbo{}
+		params := buildTrackerWorkerParams(pointTestSpaceID, const4trackus.PushUpsTrackerID, spaceModuleDbo, true, trackerDbo, false)
+		req := makeAddEntryReq(const4trackus.PushUpsTrackerID, dbo4trackus.TrackByContact, "contact1")
+		if _, err := addTrackerPointTx(ctx, req, contactGetTx{contactID: "contact1"}, params); err != nil {
+			t.Fatalf("unexpected error for standard tracker auto-create: %v", err)
+		}
+		if trackerDbo.ValueType == "" {
+			t.Error("materialised tracker has no valueType: an int measurement cannot be distinguished from a float")
+		}
+		if trackerDbo.NumberKind == "" {
+			t.Error("materialised tracker has no numberKind: a running total cannot be computed")
+		}
+		if trackerDbo.Status != dbo4trackus.TrackerStatusActive {
+			t.Errorf("materialised tracker status = %q, want %q", trackerDbo.Status, dbo4trackus.TrackerStatusActive)
+		}
+		// The record must satisfy its own contract, which is the check that
+		// would have caught the original defect regardless of which field it was.
+		if err := trackerDbo.Validate(); err != nil {
+			t.Errorf("materialised tracker fails its own Validate: %v", err)
+		}
+		// The space module's cached brief must agree with the record.
+		brief := spaceModuleDbo.Trackers[const4trackus.PushUpsTrackerID]
+		if brief == nil {
+			t.Fatal("space module brief was not populated")
+		}
+		if brief.ValueType != trackerDbo.ValueType || brief.NumberKind != trackerDbo.NumberKind {
+			t.Errorf("brief (%s/%s) disagrees with record (%s/%s)",
+				brief.ValueType, brief.NumberKind, trackerDbo.ValueType, trackerDbo.NumberKind)
+		}
+	})
+
 	t.Run("tracker_not_found_unknown_id_returns_error", func(t *testing.T) {
 		trackerDbo := &dbo4trackus.TrackerDbo{}
 		params := buildTrackerWorkerParams(pointTestSpaceID, "customtracker", &dbo4trackus.TrackusSpaceDbo{}, false, trackerDbo, false)
