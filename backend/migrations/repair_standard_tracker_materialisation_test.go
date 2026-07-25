@@ -257,3 +257,43 @@ func TestRepairStandardTrackerMaterialisation_AlreadyValid_NeverTouched(t *testi
 		t.Errorf("Repaired = %d, want 0 (already valid)", result.Repaired)
 	}
 }
+
+// A dry run must reach exactly the same conclusions as a real run and write
+// nothing. That equivalence is the whole value: a dry run whose analysis
+// differed would build false confidence before a production mutation.
+func TestRepairStandardTrackerMaterialisation_DryRunChangesNothing(t *testing.T) {
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+	const spaceID = coretypes.SpaceID("space1")
+	const trackerID = const4trackus.PushUpsTrackerID
+	insertTracker(t, ctx, db, spaceID, trackerID, brokenStandardTrackerDbo())
+
+	dry, err := migrations.RepairStandardTrackerMaterialisationWithOptions(
+		ctx, db, migrations.RepairOptions{DryRun: true})
+	if err != nil {
+		t.Fatalf("dry run: %v", err)
+	}
+	if dry.Repaired != 1 {
+		t.Errorf("dry run Repaired = %d, want 1", dry.Repaired)
+	}
+	if len(dry.RepairedIDs) != 1 || dry.RepairedIDs[0] != string(spaceID)+"/"+trackerID {
+		t.Errorf("dry run RepairedIDs = %v, want [%s/%s]", dry.RepairedIDs, spaceID, trackerID)
+	}
+
+	// The record must still be broken: a dry run writes nothing.
+	if got := readTracker(t, ctx, db, spaceID, trackerID); got.Validate() == nil {
+		t.Fatal("dry run persisted a repair; it must not write")
+	}
+
+	// The real run then reports the same thing and does persist it.
+	live, err := migrations.RepairStandardTrackerMaterialisation(ctx, db)
+	if err != nil {
+		t.Fatalf("real run: %v", err)
+	}
+	if live.Repaired != dry.Repaired || len(live.RepairedIDs) != len(dry.RepairedIDs) {
+		t.Errorf("real run (%d, %v) disagrees with dry run (%d, %v)",
+			live.Repaired, live.RepairedIDs, dry.Repaired, dry.RepairedIDs)
+	}
+	if got := readTracker(t, ctx, db, spaceID, trackerID); got.Validate() != nil {
+		t.Errorf("real run did not repair the record: %v", got.Validate())
+	}
+}

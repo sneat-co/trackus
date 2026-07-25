@@ -35,6 +35,11 @@ type RepairResult struct {
 	// Repaired is the number of records that were missing valueType and
 	// status, and were successfully fixed and re-validated.
 	Repaired int
+	// RepairedIDs holds "spaceID/trackerID" for every record repaired — or, in
+	// a dry run, every record that WOULD be repaired. Populated in both modes
+	// so a dry run reports exactly which documents a real run would write,
+	// rather than only how many.
+	RepairedIDs []string
 	// Unrepairable holds "spaceID/trackerID" for any broken record this
 	// migration found but could not fix — no standard-tracker brief and no
 	// cached space-module brief to repair from, or the repaired record still
@@ -78,6 +83,26 @@ type RepairResult struct {
 // so this is inherently scoped to Trackus data with no extra filtering, and
 // the caller does not need to enumerate space IDs itself.
 func RepairStandardTrackerMaterialisation(ctx context.Context, db dal.DB) (result RepairResult, err error) {
+	return RepairStandardTrackerMaterialisationWithOptions(ctx, db, RepairOptions{})
+}
+
+// RepairOptions configures a repair run.
+type RepairOptions struct {
+	// DryRun reports what a real run would change WITHOUT writing anything.
+	// Every decision — which records are broken, which brief repairs them,
+	// whether the repaired record satisfies Validate() — is made identically;
+	// only the final write is skipped. That is deliberate: a dry run whose
+	// analysis differed from the real run would be worse than no dry run,
+	// because it would build false confidence before a production mutation.
+	DryRun bool
+}
+
+// RepairStandardTrackerMaterialisationWithOptions is
+// RepairStandardTrackerMaterialisation with explicit options — notably
+// RepairOptions.DryRun, for assessing a production database before mutating it.
+func RepairStandardTrackerMaterialisationWithOptions(
+	ctx context.Context, db dal.DB, options RepairOptions,
+) (result RepairResult, err error) {
 	trackerRecords, err := allTrackerRecords(ctx, db)
 	if err != nil {
 		return result, fmt.Errorf("failed to list tracker records across all spaces: %w", err)
@@ -131,6 +156,13 @@ func RepairStandardTrackerMaterialisation(ctx context.Context, db dal.DB) (resul
 			continue
 		}
 
+		result.RepairedIDs = append(result.RepairedIDs, string(spaceID)+"/"+trackerID)
+		if options.DryRun {
+			// Counted as repaired so a dry run's numbers match what a real run
+			// would report; nothing is written.
+			result.Repaired++
+			continue
+		}
 		if txErr := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 			return tx.Set(ctx, rec)
 		}); txErr != nil {
