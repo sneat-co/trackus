@@ -66,8 +66,17 @@ func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.Read
 	}
 	if !params.Tracker.Record.Exists() {
 		if const4trackus.IsStandardTrackerID(request.TrackerID) {
-			trackerBrief := getStandardTrackerBrief(request.TrackerID)
+			trackerBrief := GetStandardTrackerBrief(request.TrackerID)
 			params.Tracker.Data.TrackerBase = trackerBrief.TrackerBase
+			// Carry the measurement type onto the tracker record too, not just
+			// onto the space module's brief below. TrackerDbo embeds
+			// WithTrackerEntryBriefs (hence WithTrackerEntryType), and its
+			// Validate requires valueType and status — so materialising a
+			// standard tracker from TrackerBase alone persisted a record that
+			// its own Validate rejects, and that could not tell an int
+			// measurement from a float when read back.
+			params.Tracker.Data.WithTrackerEntryType = trackerBrief.WithTrackerEntryType
+			params.Tracker.Data.Status = dbo4trackus.TrackerStatusActive
 			params.Tracker.Record.MarkAsChanged()
 			if params.SpaceModuleEntry.Data.Trackers == nil {
 				params.SpaceModuleEntry.Data.Trackers = make(map[string]*dbo4trackus.TrackerBrief, 1)

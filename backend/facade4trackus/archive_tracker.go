@@ -43,7 +43,7 @@ func archiveTrackerTx(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, p
 		_, isArchivedTracker := params.SpaceModuleEntry.Data.ArchivedTrackers[params.Tracker.ID]
 		if !isArchivedTracker {
 			if trackerBrief == nil && const4trackus.IsStandardTrackerID(params.Tracker.ID) {
-				if trackerBrief = getStandardTrackerBrief(params.Tracker.ID); trackerBrief == nil {
+				if trackerBrief = GetStandardTrackerBrief(params.Tracker.ID); trackerBrief == nil {
 					err = fmt.Errorf("failed to get standard tracker brief for ID=%s", params.Tracker.ID)
 					return err
 				}

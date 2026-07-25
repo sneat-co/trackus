@@ -46,7 +46,7 @@ func TestArchiveTrackerTx(t *testing.T) {
 	})
 
 	t.Run("standard_tracker_not_in_space_module_gets_archived", func(t *testing.T) {
-		// Space module exists but does not have the standard tracker → getStandardTrackerBrief used
+		// Space module exists but does not have the standard tracker → GetStandardTrackerBrief used
 		spaceModuleDbo := &dbo4trackus.TrackusSpaceDbo{
 			Trackers: map[string]*dbo4trackus.TrackerBrief{},
 		}

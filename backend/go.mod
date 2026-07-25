@@ -27,6 +27,8 @@ require (
 	github.com/kr/text v0.2.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
+	github.com/sneat-co/ext-trackus/backend v0.0.1
+	github.com/sneat-co/sneat-go-core/convospec v0.1.0 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
 	github.com/strongo/slice v0.3.5 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
