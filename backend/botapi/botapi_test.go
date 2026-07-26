@@ -150,6 +150,9 @@ func TestPort_AddEntry(t *testing.T) {
 			if result.TrackerID != tc.trackerID {
 				t.Errorf("TrackerID = %q, want %q", result.TrackerID, tc.trackerID)
 			}
+			if result.EntryID == "" {
+				t.Fatal("EntryID is empty, want the generated stored ID")
+			}
 			if result.IsSummable != tc.wantSummable {
 				t.Errorf("IsSummable = %v, want %v", result.IsSummable, tc.wantSummable)
 			}
@@ -186,7 +189,63 @@ func TestPort_AddEntry(t *testing.T) {
 			if len(entries) != 1 {
 				t.Fatalf("expected 1 stored entry, got %d", len(entries))
 			}
+			if _, ok := entries[result.EntryID]; !ok {
+				t.Fatalf("returned EntryID %q is not the stored entry key: %v", result.EntryID, entries)
+			}
 		})
+	}
+}
+
+func TestPort_AddEntry_RetryUsesCallerEntryID(t *testing.T) {
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+	const spaceID coretypes.SpaceID = "space2idempotent"
+	const userID = "user1"
+	const entryID = "CommittedMeBot:chat-123:message-456"
+	seedSpace(t, ctx, db, spaceID, userID)
+
+	port := botapi.NewPort()
+	request := convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(20),
+		EntryID:   entryID,
+	}
+	first, err := port.AddEntry(ctx, userID, request)
+	if err != nil {
+		t.Fatalf("first AddEntry() error = %v", err)
+	}
+	second, err := port.AddEntry(ctx, userID, request)
+	if err != nil {
+		t.Fatalf("retried AddEntry() error = %v", err)
+	}
+	if first.EntryID != entryID || second.EntryID != entryID {
+		t.Fatalf("returned EntryIDs = %q, %q; want %q", first.EntryID, second.EntryID, entryID)
+	}
+	if second.Total != 20 {
+		t.Fatalf("retried AddEntry() Total = %v, want 20 (not double-counted)", second.Total)
+	}
+
+	tracker, err := port.GetTracker(ctx, userID, string(spaceID), const4trackus.PushUpsTrackerID)
+	if err != nil {
+		t.Fatalf("GetTracker() error = %v", err)
+	}
+	if len(tracker.Entries) != 1 {
+		t.Fatalf("retried request produced %d entries, want 1: %+v", len(tracker.Entries), tracker.Entries)
+	}
+
+	stored := dal4trackus.NewTrackerEntry(spaceID, const4trackus.PushUpsTrackerID)
+	if err := db.Get(ctx, stored.Record); err != nil {
+		t.Fatalf("read stored tracker: %v", err)
+	}
+	entityRef := "contact:contact-" + userID
+	entries := stored.Data.Entries[entityRef]
+	if len(entries) != 1 {
+		t.Fatalf("stored %d entries for %q, want 1", len(entries), entityRef)
+	}
+	if entry, ok := entries[entryID]; !ok {
+		t.Fatalf("caller EntryID %q is not the stored key: %v", entryID, entries)
+	} else if entry.TimeStamp.IsZero() {
+		t.Fatal("stored idempotent entry has no timestamp")
 	}
 }
 

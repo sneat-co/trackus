@@ -42,6 +42,7 @@ func (Port) AddEntry(ctx context.Context, userID string, request convo4trackus.A
 			SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: coretypes.SpaceID(request.SpaceID)},
 			TrackerID:    request.TrackerID,
 		},
+		EntryID:           request.EntryID,
 		TrackByKind:       dbo4trackus.TrackByContact,
 		TrackByID:         userID,
 		TrackerPointBrief: brief,
@@ -92,6 +93,7 @@ func parseOptionalDate(date string) (time.Time, error) {
 func entryResult(trackerID string, result facade4trackus.TrackerPointResult, contactID string) convo4trackus.EntryResult {
 	entryType, title := trackerMeta(trackerID, result.Tracker.Data, result.TrackusSpace.Data.Trackers)
 	entryRes := convo4trackus.EntryResult{
+		EntryID:      result.Point.ID,
 		TrackerID:    trackerID,
 		TrackerTitle: title,
 		Unit:         string(entryType.UnitOfMeasure),
