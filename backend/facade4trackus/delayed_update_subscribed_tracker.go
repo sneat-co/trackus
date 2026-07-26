@@ -188,8 +188,14 @@ func addNewerEntriesFromSourceToTargetTracker(args updateSubscribedTrackerArgs, 
 			targetEntries = make(map[string]dbo4trackus.TrackerPointBrief, len(toAdd))
 			tracker.Data.Entries[entityRef] = targetEntries
 		}
+		newEntryCount := 0
+		for _, a := range toAdd {
+			if _, exists := targetEntries[a.id]; !exists {
+				newEntryCount++
+			}
+		}
 		var removedEntryIDs []string
-		removedEntryIDs, err = tracker.Data.TrimEntriesToMaxCount(args.EntityRef, maxNumberOfEntriesPerEntityInTracker-len(toAdd))
+		removedEntryIDs, err = tracker.Data.TrimEntriesToMaxCount(args.EntityRef, maxNumberOfEntriesPerEntityInTracker-newEntryCount)
 		if err != nil {
 			return
 		}

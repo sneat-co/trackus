@@ -1,6 +1,7 @@
 package dto4trackus
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
@@ -63,13 +64,13 @@ func TestDeleteTrackerPointsRequest_Validate(t *testing.T) {
 		}
 	})
 
-	t.Run("invalid_pointID_not_parseable", func(t *testing.T) {
+	t.Run("invalid_pointID_with_surrounding_spaces", func(t *testing.T) {
 		r := DeleteTrackerPointsRequest{
 			TrackerRequest: validTrackerRequest(),
-			PointIDs:       []string{"abc"},
+			PointIDs:       []string{" opaque-id "},
 		}
 		if err := r.Validate(); err == nil {
-			t.Fatal("expected error for non-numeric pointID")
+			t.Fatal("expected error for pointID with surrounding spaces")
 		}
 	})
 
@@ -87,7 +88,7 @@ func TestDeleteTrackerPointsRequest_Validate(t *testing.T) {
 	t.Run("valid_pointIDs_only", func(t *testing.T) {
 		r := DeleteTrackerPointsRequest{
 			TrackerRequest: validTrackerRequest(),
-			PointIDs:       []string{"123", "456"},
+			PointIDs:       []string{"123", "telegram:123:456"},
 		}
 		if err := r.Validate(); err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -123,4 +124,27 @@ func TestDeleteTrackerPointsRequest_Validate(t *testing.T) {
 			t.Fatal("expected error for invalid entityRef")
 		}
 	})
+}
+
+func TestValidateEntryID(t *testing.T) {
+	tests := []struct {
+		name    string
+		entryID string
+		wantErr bool
+	}{
+		{name: "opaque idempotency key", entryID: "CommittedMeBot:123:456"},
+		{name: "legacy millisecond ID", entryID: "1785070800123"},
+		{name: "empty", entryID: "", wantErr: true},
+		{name: "leading space", entryID: " entry", wantErr: true},
+		{name: "control character", entryID: "entry\n2", wantErr: true},
+		{name: "too long", entryID: strings.Repeat("x", maxEntryIDLength+1), wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := ValidateEntryID(tc.entryID)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("ValidateEntryID(%q) error = %v, wantErr %v", tc.entryID, err, tc.wantErr)
+			}
+		})
+	}
 }

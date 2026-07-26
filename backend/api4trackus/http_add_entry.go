@@ -2,7 +2,6 @@ package api4trackus
 
 import (
 	"net/http"
-	"strconv"
 
 	"github.com/sneat-co/sneat-go-core/apicore"
 	"github.com/sneat-co/sneat-go-core/apicore/verify"
@@ -29,7 +28,7 @@ func httpPostAddTrackerPoint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response := addTrackerPointResponse{
-		ID: strconv.FormatInt(result.Point.Brief.TimeStamp.UTC().UnixMilli(), 10),
+		ID: result.Point.ID,
 	}
 	apicore.ReturnJSON(ctx, w, r, http.StatusCreated, err, response)
 }

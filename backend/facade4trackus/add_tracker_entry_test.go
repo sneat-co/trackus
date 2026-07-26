@@ -37,6 +37,42 @@ func TestAddEntryRequest_Validate(t *testing.T) {
 			wantErr: "",
 		},
 		{
+			name: "valid opaque entry ID",
+			v: AddEntryRequest{
+				TrackerRequest: dto4trackus.TrackerRequest{
+					SpaceRequest: dto4spaceus.SpaceRequest{
+						SpaceID: "space1",
+					},
+					TrackerID: "tracker1",
+				},
+				EntryID:     "telegram:chat-1:message-2",
+				TrackByKind: "contact",
+				TrackByID:   "contact1",
+				TrackerPointBrief: dbo4trackus.TrackerPointBrief{
+					IntValue: 6,
+				},
+			},
+			wantErr: "",
+		},
+		{
+			name: "entry ID with surrounding spaces",
+			v: AddEntryRequest{
+				TrackerRequest: dto4trackus.TrackerRequest{
+					SpaceRequest: dto4spaceus.SpaceRequest{
+						SpaceID: "space1",
+					},
+					TrackerID: "tracker1",
+				},
+				EntryID:     " invalid ",
+				TrackByKind: "contact",
+				TrackByID:   "contact1",
+				TrackerPointBrief: dbo4trackus.TrackerPointBrief{
+					IntValue: 6,
+				},
+			},
+			wantErr: "entryID",
+		},
+		{
 			name:    "empty request",
 			v:       AddEntryRequest{},
 			wantErr: "missing required field",
