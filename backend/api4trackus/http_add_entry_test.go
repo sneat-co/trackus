@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"testing"
 	"time"
 
@@ -39,11 +38,12 @@ func TestHttpPostAddTrackerEntry(t *testing.T) {
 				TrackerRequest: dto4trackus.TrackerRequest{
 					TrackerID: "tracker1",
 				},
+				EntryID:     "telegram:chat-1:message-2",
 				TrackByKind: "space",
 			},
 			mockResponse: facade4trackus.TrackerPointResult{
 				Point: dbo4trackus.TrackerPointBriefAndID{
-					ID: strconv.FormatInt(now.UnixMilli(), 10),
+					ID: "telegram:chat-1:message-2",
 					Brief: dbo4trackus.TrackerPointBrief{
 						TimeStamp: now,
 					},
@@ -70,11 +70,9 @@ func TestHttpPostAddTrackerEntry(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Mock the addTrackerPoint function
 			addTrackerPoint = func(ctx facade.ContextWithUser, request facade4trackus.AddEntryRequest) (facade4trackus.TrackerPointResult, error) {
-				entryTime := tt.mockResponse.Point.Brief.TimeStamp
-				response := tt.mockResponse
-				response.Point.Brief = request.TrackerPointBrief
-				response.Point.Brief.TimeStamp = entryTime
-				response.Point.ID = strconv.FormatInt(entryTime.UTC().UnixMilli(), 10)
+				if tt.mockError == nil && request.EntryID != tt.requestBody.EntryID {
+					t.Errorf("decoded EntryID = %q, want %q", request.EntryID, tt.requestBody.EntryID)
+				}
 				return tt.mockResponse, tt.mockError
 			}
 

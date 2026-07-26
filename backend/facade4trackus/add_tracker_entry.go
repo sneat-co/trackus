@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
@@ -19,6 +20,11 @@ import (
 
 type AddEntryRequest struct {
 	dto4trackus.TrackerRequest
+	// EntryID is an optional caller-supplied idempotency key. Reusing the same
+	// ID for the same tracked entity overwrites that entry instead of creating
+	// a duplicate. When omitted, AddTrackerPoint generates an opaque,
+	// collision-resistant ID before starting its transaction.
+	EntryID     string              `json:"entryID,omitempty"`
 	TrackByKind dbo4trackus.TrackBy `json:"trackByKind"`
 	TrackByID   string              `json:"trackByID"`
 	dbo4trackus.TrackerPointBrief
@@ -38,6 +44,11 @@ func (v AddEntryRequest) Validate() error {
 	if v.TrackByID == "" {
 		return validation.NewErrRequestIsMissingRequiredField("trackByID")
 	}
+	if v.EntryID != "" {
+		if err := dto4trackus.ValidateEntryID(v.EntryID); err != nil {
+			return validation.NewErrBadRequestFieldValue("entryID", err.Error())
+		}
+	}
 	if err := v.TrackerPointBrief.Validate(); err != nil {
 		return err
 	}
@@ -47,6 +58,11 @@ func (v AddEntryRequest) Validate() error {
 func AddTrackerPoint(ctx facade.ContextWithUser, request AddEntryRequest) (response TrackerPointResult, err error) {
 	if err = request.Validate(); err != nil {
 		return
+	}
+	if request.EntryID == "" {
+		if request.EntryID, err = newTrackerEntryID(); err != nil {
+			return
+		}
 	}
 	err = runTrackerWorker(ctx, request.TrackerRequest,
 		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *dal4trackus.TrackerWorkerParams) (err error) {
@@ -118,8 +134,24 @@ func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.Read
 
 	entityRef := request.TargetBy()
 
+	// Public callers always arrive with an opaque ID resolved before the
+	// transaction begins. Keep the timestamp fallback for direct/internal
+	// callers of addTrackerPointTx and old tests.
+	if request.EntryID == "" {
+		request.EntryID = strconv.FormatInt(params.Started.UnixMilli(), 10)
+	}
+
+	// A retry that reuses an existing ID is an overwrite, not an additional
+	// entry. Do not evict an unrelated oldest entry at the retention limit.
+	maxEntriesBeforeWrite := maxNumberOfEntriesPerEntityInTracker - 1
+	if entries := params.Tracker.Data.Entries[string(entityRef)]; entries != nil {
+		if _, exists := entries[request.EntryID]; exists {
+			maxEntriesBeforeWrite = maxNumberOfEntriesPerEntityInTracker
+		}
+	}
+
 	var removedEntryIDs []string
-	removedEntryIDs, err = params.Tracker.Data.TrimEntriesToMaxCount(entityRef, maxNumberOfEntriesPerEntityInTracker-1)
+	removedEntryIDs, err = params.Tracker.Data.TrimEntriesToMaxCount(entityRef, maxEntriesBeforeWrite)
 	if err != nil {
 		return
 	}
@@ -145,12 +177,16 @@ func addTrackerPointTx(ctx context.Context, request AddEntryRequest, tx dal.Read
 		return
 	}
 
+	if request.TimeStamp.IsZero() {
+		request.TimeStamp = params.Started
+	}
+	response.Point.ID = request.EntryID
 	response.Point.Brief = request.TrackerPointBrief
 	response.Space = params.Space
 	response.Tracker = params.Tracker
 	response.TrackusSpace = params.SpaceModuleEntry
 
-	trackerUpdate := params.Tracker.Data.AddEntry(entityRef, params.Started, response.Point.Brief)
+	trackerUpdate := params.Tracker.Data.AddEntryWithID(entityRef, response.Point.ID, params.Started, response.Point.Brief)
 	params.TrackerUpdates = append(params.TrackerUpdates, trackerUpdate)
 	params.Tracker.Record.MarkAsChanged()
 

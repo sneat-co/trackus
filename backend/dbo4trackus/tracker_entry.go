@@ -119,10 +119,30 @@ func (v *WithTrackerEntryBriefs) GetEntriesOrderedByTimeStamp(entityRef coretype
 	return
 }
 
-// AddEntry adds entry to the tracker
+// AddEntry adds an entry using the legacy Unix-millisecond storage key.
+//
+// Deprecated: new write paths should call AddEntryWithID with an opaque,
+// collision-resistant ID. This wrapper remains for source compatibility with
+// callers that still rely on the old method.
 func (v *WithTrackerEntryBriefs) AddEntry(entityRef coretypes.EntityRef, createdAt time.Time, entryBrief TrackerPointBrief) update.Update {
+	return v.AddEntryWithID(entityRef, strconv.FormatInt(createdAt.UnixMilli(), 10), createdAt, entryBrief)
+}
+
+// AddEntryWithID adds or replaces an entry under entryID.
+//
+// Reusing an entryID intentionally overwrites the same map item. That makes a
+// retried caller request idempotent: it cannot create a duplicate entry.
+func (v *WithTrackerEntryBriefs) AddEntryWithID(
+	entityRef coretypes.EntityRef,
+	entryID string,
+	createdAt time.Time,
+	entryBrief TrackerPointBrief,
+) update.Update {
 	if createdAt.IsZero() {
 		panic("createdAt is zero")
+	}
+	if entryID == "" {
+		panic("entryID is empty")
 	}
 	//if v.FirstEntryTime == nil || entryBrief.ID.Before(*v.FirstEntryTime) {
 	//	v.FirstEntryTime = &entryBrief.ID
@@ -133,8 +153,6 @@ func (v *WithTrackerEntryBriefs) AddEntry(entityRef coretypes.EntityRef, created
 	if v.Entries == nil {
 		v.Entries = make(map[string]map[string]TrackerPointBrief)
 	}
-
-	entryID := strconv.FormatInt(createdAt.UnixMilli(), 10)
 
 	var ok bool
 	var entries map[string]TrackerPointBrief

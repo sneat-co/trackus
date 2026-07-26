@@ -1748,3 +1748,57 @@ func TestDelayedUpdateSubscribedTrackerTx_RemovedEntryIDs(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+func TestDelayedUpdateSubscribedTrackerTx_ExistingIDDoesNotEvictAtLimit(t *testing.T) {
+	orig := newTrackerEntryForSync
+	t.Cleanup(func() { newTrackerEntryForSync = orig })
+
+	since := time.Now().Add(-2 * time.Hour)
+	const repeatedID = "telegram:chat-1:message-2"
+	repeatedBrief := dbo4trackus.TrackerPointBrief{IntValue: 99, TimeStamp: since.Add(time.Hour)}
+	sourceDbo := makeValidTrackerDbo()
+	sourceDbo.Entries = map[string]map[string]dbo4trackus.TrackerPointBrief{
+		"contact:c1": {repeatedID: repeatedBrief},
+	}
+	newTrackerEntryForSync = func(spaceID coretypes.SpaceID, trackerID string) dal4trackus.TrackerEntry {
+		entry := dal4trackus.NewTrackerEntry(spaceID, trackerID)
+		*entry.Data = *sourceDbo
+		entry.Record.SetError(nil)
+		return entry
+	}
+
+	targetDbo := makeValidTrackerDbo()
+	existingEntries := make(map[string]dbo4trackus.TrackerPointBrief, maxNumberOfEntriesPerEntityInTracker)
+	for i := 0; i < maxNumberOfEntriesPerEntityInTracker-1; i++ {
+		existingEntries[fmt.Sprintf("old%d", i)] = dbo4trackus.TrackerPointBrief{
+			IntValue:  i,
+			TimeStamp: since.Add(-time.Duration(i+1) * time.Second),
+		}
+	}
+	existingEntries[repeatedID] = dbo4trackus.TrackerPointBrief{
+		IntValue:  1,
+		TimeStamp: repeatedBrief.TimeStamp,
+	}
+	targetDbo.Entries = map[string]map[string]dbo4trackus.TrackerPointBrief{
+		"contact:c1": existingEntries,
+	}
+	params := buildSpaceItemWorkerParams("tgtspace", targetDbo, true)
+	args := updateSubscribedTrackerArgs{
+		SourceSpaceID: "srcspace",
+		TargetSpaceID: "tgtspace",
+		TrackerID:     "tracker1",
+		EntityRef:     "contact:c1",
+		Since:         since,
+	}
+
+	if err := addNewerEntriesFromSourceToTargetTracker(args, params); err != nil {
+		t.Fatalf("addNewerEntriesFromSourceToTargetTracker() error = %v", err)
+	}
+	got := targetDbo.Entries["contact:c1"]
+	if len(got) != maxNumberOfEntriesPerEntityInTracker {
+		t.Fatalf("retry at retention limit left %d entries, want %d", len(got), maxNumberOfEntriesPerEntityInTracker)
+	}
+	if got[repeatedID].IntValue != repeatedBrief.IntValue {
+		t.Fatalf("existing entry value = %d, want overwrite %d", got[repeatedID].IntValue, repeatedBrief.IntValue)
+	}
+}

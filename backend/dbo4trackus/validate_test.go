@@ -1056,6 +1056,32 @@ func TestWithTrackerEntryBriefs_AddEntry(t *testing.T) {
 		}
 	})
 
+	t.Run("distinct IDs preserve entries created in the same millisecond", func(t *testing.T) {
+		w := &WithTrackerEntryBriefs{}
+		w.AddEntryWithID(entityRef, "request-1", now, TrackerPointBrief{IntValue: 10})
+		w.AddEntryWithID(entityRef, "request-2", now, TrackerPointBrief{IntValue: 12})
+		entries := w.Entries[string(entityRef)]
+		if len(entries) != 2 {
+			t.Fatalf("got %d entries, want 2", len(entries))
+		}
+		if entries["request-1"].IntValue != 10 || entries["request-2"].IntValue != 12 {
+			t.Fatalf("same-millisecond entries were not preserved: %+v", entries)
+		}
+	})
+
+	t.Run("same ID overwrites without a duplicate", func(t *testing.T) {
+		w := &WithTrackerEntryBriefs{}
+		w.AddEntryWithID(entityRef, "request-1", now, TrackerPointBrief{IntValue: 10})
+		w.AddEntryWithID(entityRef, "request-1", now, TrackerPointBrief{IntValue: 20})
+		entries := w.Entries[string(entityRef)]
+		if len(entries) != 1 {
+			t.Fatalf("got %d entries, want 1", len(entries))
+		}
+		if entries["request-1"].IntValue != 20 {
+			t.Fatalf("stored value = %d, want overwritten value 20", entries["request-1"].IntValue)
+		}
+	})
+
 	t.Run("panic on zero createdAt", func(t *testing.T) {
 		defer func() {
 			r := recover()
@@ -1065,6 +1091,16 @@ func TestWithTrackerEntryBriefs_AddEntry(t *testing.T) {
 		}()
 		w := &WithTrackerEntryBriefs{}
 		w.AddEntry(entityRef, time.Time{}, brief) // zero time - should panic
+	})
+
+	t.Run("panic on empty explicit ID", func(t *testing.T) {
+		defer func() {
+			if recover() == nil {
+				t.Error("expected panic for empty entryID, got none")
+			}
+		}()
+		w := &WithTrackerEntryBriefs{}
+		w.AddEntryWithID(entityRef, "", now, brief)
 	})
 }
 

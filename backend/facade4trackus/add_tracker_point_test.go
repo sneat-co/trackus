@@ -2,6 +2,7 @@ package facade4trackus
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -11,7 +12,9 @@ import (
 	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
+	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/trackus/backend/const4trackus"
+	"github.com/sneat-co/trackus/backend/dal4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 	"github.com/sneat-co/trackus/backend/dto4trackus"
 )
@@ -256,4 +259,134 @@ func TestAddTrackerPointTx(t *testing.T) {
 			t.Errorf("expected 1 multi-enqueue call, got %d", fd.calls)
 		}
 	})
+}
+
+func TestAddTrackerPointIdempotency(t *testing.T) {
+	const trackerID = "tracker1"
+	const entryID = "telegram:chat-1:message-2"
+	fixedStarted := time.Date(2026, time.July, 26, 12, 0, 0, 123_000_000, time.UTC)
+	trackerDbo := makeValidTrackerDbo()
+	trackerDbo.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackBySpace}
+
+	originalWorker := runTrackerWorker
+	t.Cleanup(func() { runTrackerWorker = originalWorker })
+	runTrackerWorker = func(ctx facade.ContextWithUser, _ dto4trackus.TrackerRequest, worker dal4trackus.TrackerWorker) error {
+		params := buildTrackerWorkerParams(pointTestSpaceID, trackerID, &dbo4trackus.TrackusSpaceDbo{}, false, trackerDbo, true)
+		params.Started = fixedStarted
+		return worker(ctx, minimalTx{}, params)
+	}
+
+	ctx := facade.NewContextWithUserID(context.Background(), "user1")
+	request := makeAddEntryReq(trackerID, dbo4trackus.TrackBySpace, string(pointTestSpaceID))
+	request.EntryID = entryID
+	request.TimeStamp = time.Time{}
+
+	first, err := AddTrackerPoint(ctx, request)
+	if err != nil {
+		t.Fatalf("first AddTrackerPoint() error = %v", err)
+	}
+	second, err := AddTrackerPoint(ctx, request)
+	if err != nil {
+		t.Fatalf("retried AddTrackerPoint() error = %v", err)
+	}
+
+	if first.Point.ID != entryID || second.Point.ID != entryID {
+		t.Fatalf("returned IDs = %q, %q; want %q", first.Point.ID, second.Point.ID, entryID)
+	}
+	if first.Point.Brief.TimeStamp != fixedStarted || second.Point.Brief.TimeStamp != fixedStarted {
+		t.Fatalf("server timestamps = %v, %v; want %v", first.Point.Brief.TimeStamp, second.Point.Brief.TimeStamp, fixedStarted)
+	}
+	entries := trackerDbo.Entries["space:"+string(pointTestSpaceID)]
+	if len(entries) != 1 {
+		t.Fatalf("retried request stored %d entries, want 1", len(entries))
+	}
+}
+
+func TestAddTrackerPointGeneratedIDsAreSameMillisecondSafe(t *testing.T) {
+	const trackerID = "tracker1"
+	fixedStarted := time.Date(2026, time.July, 26, 12, 0, 0, 123_000_000, time.UTC)
+	trackerDbo := makeValidTrackerDbo()
+	trackerDbo.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackBySpace}
+
+	originalWorker := runTrackerWorker
+	t.Cleanup(func() { runTrackerWorker = originalWorker })
+	runTrackerWorker = func(ctx facade.ContextWithUser, _ dto4trackus.TrackerRequest, worker dal4trackus.TrackerWorker) error {
+		params := buildTrackerWorkerParams(pointTestSpaceID, trackerID, &dbo4trackus.TrackusSpaceDbo{}, false, trackerDbo, true)
+		params.Started = fixedStarted
+		return worker(ctx, minimalTx{}, params)
+	}
+
+	ctx := facade.NewContextWithUserID(context.Background(), "user1")
+	request := makeAddEntryReq(trackerID, dbo4trackus.TrackBySpace, string(pointTestSpaceID))
+	request.TimeStamp = time.Time{}
+
+	first, err := AddTrackerPoint(ctx, request)
+	if err != nil {
+		t.Fatalf("first AddTrackerPoint() error = %v", err)
+	}
+	second, err := AddTrackerPoint(ctx, request)
+	if err != nil {
+		t.Fatalf("second AddTrackerPoint() error = %v", err)
+	}
+
+	if first.Point.ID == "" || second.Point.ID == "" {
+		t.Fatalf("generated IDs must not be empty: %q, %q", first.Point.ID, second.Point.ID)
+	}
+	if first.Point.ID == second.Point.ID {
+		t.Fatalf("same-millisecond requests received the same ID %q", first.Point.ID)
+	}
+	entries := trackerDbo.Entries["space:"+string(pointTestSpaceID)]
+	if len(entries) != 2 {
+		t.Fatalf("same-millisecond requests stored %d entries, want 2", len(entries))
+	}
+}
+
+func TestAddTrackerPointEntryIDGenerationError(t *testing.T) {
+	originalGenerator := newTrackerEntryID
+	t.Cleanup(func() { newTrackerEntryID = originalGenerator })
+	newTrackerEntryID = func() (string, error) {
+		return "", errTest
+	}
+
+	ctx := facade.NewContextWithUserID(context.Background(), "user1")
+	request := makeAddEntryReq("tracker1", dbo4trackus.TrackBySpace, string(pointTestSpaceID))
+	result, err := AddTrackerPoint(ctx, request)
+	if err == nil {
+		t.Fatal("AddTrackerPoint() error = nil, want ID generation error")
+	}
+	if result.Point.ID != "" {
+		t.Fatalf("result Point.ID = %q, want empty", result.Point.ID)
+	}
+}
+
+func TestAddTrackerPointRetryAtRetentionLimitDoesNotEvict(t *testing.T) {
+	const trackerID = "tracker1"
+	const entryID = "request-to-retry"
+	fixedStarted := time.Date(2026, time.July, 26, 12, 0, 0, 0, time.UTC)
+	entityRef := coretypes.EntityRef("space:" + string(pointTestSpaceID))
+	entries := make(map[string]dbo4trackus.TrackerPointBrief, maxNumberOfEntriesPerEntityInTracker)
+	for i := 0; i < maxNumberOfEntriesPerEntityInTracker; i++ {
+		id := fmt.Sprintf("entry-%04d", i)
+		entries[id] = dbo4trackus.TrackerPointBrief{
+			IntValue:  i + 1,
+			TimeStamp: fixedStarted.Add(-time.Duration(i+1) * time.Minute),
+		}
+	}
+	entries[entryID] = entries["entry-0000"]
+	delete(entries, "entry-0000")
+
+	trackerDbo := makeValidTrackerDbo()
+	trackerDbo.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackBySpace}
+	trackerDbo.Entries = map[string]map[string]dbo4trackus.TrackerPointBrief{string(entityRef): entries}
+	params := buildTrackerWorkerParams(pointTestSpaceID, trackerID, &dbo4trackus.TrackusSpaceDbo{}, false, trackerDbo, true)
+	params.Started = fixedStarted
+	request := makeAddEntryReq(trackerID, dbo4trackus.TrackBySpace, string(pointTestSpaceID))
+	request.EntryID = entryID
+
+	if _, err := addTrackerPointTx(context.Background(), request, minimalTx{}, params); err != nil {
+		t.Fatalf("addTrackerPointTx() error = %v", err)
+	}
+	if got := len(trackerDbo.Entries[string(entityRef)]); got != maxNumberOfEntriesPerEntityInTracker {
+		t.Fatalf("retry at retention limit left %d entries, want %d", got, maxNumberOfEntriesPerEntityInTracker)
+	}
 }
