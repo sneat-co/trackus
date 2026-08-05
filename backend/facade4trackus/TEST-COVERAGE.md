@@ -1,9 +1,9 @@
 # TEST-COVERAGE.md — facade4trackus
 
-Coverage metrics:
+Coverage metrics (after dalgo v0.64 adoption fix):
 - pre-run: 91.8% of statements
-- post-run: 94.7% of statements
-- uncovered statements remaining: 16 (all documented below)
+- post-run: 95.9% of statements
+- uncovered statements remaining: 9 (all documented below)
 
 ## Seams added
 
@@ -12,21 +12,37 @@ helper already present in extra_branches_test.go.)
 
 ## Documented gaps (uncoverable branches)
 
-### unshare_tracker.go: unshareTrackerTx targetTracker block (lines 59-81)
+### unshare_tracker.go: unshareTrackerTx targetTracker block (lines 59-81) — FIXED
 
-- **whyType**: production-bug
-- **reason**: `TrackerWorkerParams.GetRecords` (dal4trackus/tracker_space_worker.go:21)
-  silently drops all variadic extra-record arguments passed to it.
+- **status**: fixed during the dalgo v0.64 adoption (2026-08). Was
+  **whyType: production-bug**.
+- **original bug**: `TrackerWorkerParams.GetRecords` (dal4trackus/tracker_space_worker.go)
+  silently dropped all variadic extra-record arguments passed to it.
   `unshareTrackerTx` builds a `targetTracker` record and passes it as a
-  variadic arg to `params.GetRecords`; the record is dropped so its error
-  field is never initialised. The subsequent call to
-  `targetTracker.Record.Exists()` (line 59) always panics because the
-  record was never set via SetError. The SharedTo-deletion branches that
-  run BEFORE line 59 (lines 26-57, including the source-tracker-not-found
-  log) and the public `UnshareTracker` closure are now COVERED via
-  minimalTx + recover() (COVER-BEFORE-PANIC). Covering lines 59-81 requires
-  fixing this production bug first (load targetTracker.Record via tx.Get
-  directly rather than relying on params.GetRecords).
+  variadic arg to `params.GetRecords`; the record was dropped so it was
+  never included in the underlying `tx.GetMulti` call. Under the dalgo
+  version in place when this was written, a record's error field being
+  unset made `targetTracker.Record.Exists()` (line 59) panic every time
+  `unshareTrackerTx` ran in production — this was masked in tests behind
+  `recover()` (COVER-BEFORE-PANIC) rather than fixed.
+- **how it surfaced**: adopting `github.com/dal-go/record` v0.1.2 changed
+  `NewRecordWithData`/`NewDataWithID` to mark a freshly constructed record as
+  existing immediately (data was supplied, not retrieved — there's nothing to
+  wait for), so the panic stopped firing and `TestUnshareTrackerTx`'s
+  deletion-case subtests, which asserted the panic, started failing instead
+  of masking the bug.
+- **fix**: `TrackerWorkerParams.GetRecords` now forwards its `records`
+  argument to the underlying `TrackusSpaceWorkerParams.GetRecords` call
+  instead of discarding it, so `targetTracker.Record` (and `shareTrackerTx`'s
+  `targetSpace.Record`, which had the same bug) are actually included in the
+  transaction's `GetMulti`. Lines 59-81 are now exercised by
+  `TestUnshareTrackerTx`'s deletion cases and `TestUnshareTracker_PublicFunc`,
+  which assert the SharedTo mutation instead of a panic.
+- **remaining gap**: the inner `hasEntries` branch (removing a target
+  tracker's cross-space entries) still needs a fake transaction that returns
+  a target tracker record with real `Entries` data to exercise — none of the
+  hand-rolled fakes in this package simulate that; a dalgo2memory-backed test
+  would be the natural way to add it.
 
 ### add_tracker_entry.go:112 — TrimEntriesToMaxCount error branch
 

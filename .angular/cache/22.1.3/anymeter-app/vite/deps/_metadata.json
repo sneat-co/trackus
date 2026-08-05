@@ -1,0 +1,320 @@
+{
+  "hash": "b6b5cb0a",
+  "configHash": "b1151904",
+  "lockfileHash": "7c432136",
+  "browserHash": "80b89e1e",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22.1.0_rxjs@7.8.2_zone.js@0.16.2__rxjs@7.8.2/node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "1ad45c06",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+core@22.1.0_@angular+compiler@22.1.0_rxjs@7.8.2_zone.js@0.16.2/node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "70dad7db",
+      "needsInterop": false
+    },
+    "@angular/core/rxjs-interop": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+core@22.1.0_@angular+compiler@22.1.0_rxjs@7.8.2_zone.js@0.16.2/node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
+      "file": "@angular_core_rxjs-interop.js",
+      "fileHash": "58ec3b7d",
+      "needsInterop": false
+    },
+    "@angular/fire/auth-guard": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+fire@20.0.1_5ccff33fa3232a0c7a8a7fa07db22724/node_modules/@angular/fire/fesm2022/angular-fire-auth-guard.mjs",
+      "file": "@angular_fire_auth-guard.js",
+      "fileHash": "99d45844",
+      "needsInterop": false
+    },
+    "@angular/fire/firestore": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+fire@20.0.1_5ccff33fa3232a0c7a8a7fa07db22724/node_modules/@angular/fire/fesm2022/angular-fire-firestore.mjs",
+      "file": "@angular_fire_firestore.js",
+      "fileHash": "9c61aa37",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+forms@22.1.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22._9e088fe2f212f57ae658d7a36c9930d8/node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "d1496fdb",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+platform-browser@22.1.0_@angular+animations@22.1.0_@angular+core@22.1.0_@angul_967013df9f3d865811155186e0451a9e/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "51cd5bc3",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@angular+router@22.1.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22_a86aa3ee6491b7d88a4dbce83ca3f408/node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "ad63d0a1",
+      "needsInterop": false
+    },
+    "@firebase/firestore": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@firebase+firestore@4.17.0_@firebase+app@0.16.0/node_modules/@firebase/firestore/dist/index.esm.js",
+      "file": "@firebase_firestore.js",
+      "fileHash": "7c3f6555",
+      "needsInterop": false
+    },
+    "@ionic/angular/standalone": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@ionic+angular@8.8.16_0bde29e8215f3b7e67cdd69981148a23/node_modules/@ionic/angular/fesm2022/ionic-angular-standalone.mjs",
+      "file": "@ionic_angular_standalone.js",
+      "fileHash": "c664e607",
+      "needsInterop": false
+    },
+    "@sneat/api": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+api@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22.1.0__75514b3042b70af41505c89fd0468493/node_modules/@sneat/api/esm2022/sneat-api.js",
+      "file": "@sneat_api.js",
+      "fileHash": "e90d642a",
+      "needsInterop": false
+    },
+    "@sneat/app": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+app@0.24.0_c4314b47cb3760c3b7910bb0186ffcc7/node_modules/@sneat/app/esm2022/sneat-app.js",
+      "file": "@sneat_app.js",
+      "fileHash": "e0352d3f",
+      "needsInterop": false
+    },
+    "@sneat/auth-core": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+auth-core@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@2_453159589cc515a1b01b8358778e5fcc/node_modules/@sneat/auth-core/esm2022/sneat-auth-core.js",
+      "file": "@sneat_auth-core.js",
+      "fileHash": "43199605",
+      "needsInterop": false
+    },
+    "@sneat/auth-ui": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+auth-ui@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22._0cc7edc25c693531e5a14f3195e67b46/node_modules/@sneat/auth-ui/esm2022/sneat-auth-ui.js",
+      "file": "@sneat_auth-ui.js",
+      "fileHash": "f7a4dc31",
+      "needsInterop": false
+    },
+    "@sneat/components": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+components@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@_cf6979a69b0f95f11180375456683928/node_modules/@sneat/components/esm2022/sneat-components.js",
+      "file": "@sneat_components.js",
+      "fileHash": "55e1b48d",
+      "needsInterop": false
+    },
+    "@sneat/core": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+core@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22.1.0_5401f09ada784a5b98a27c49cab053cb/node_modules/@sneat/core/esm2022/sneat-core.js",
+      "file": "@sneat_core.js",
+      "fileHash": "b0479231",
+      "needsInterop": false
+    },
+    "@sneat/extension-trackus-contract": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+extension-trackus-contract@0.1.0_@angular+core@22.1.0_@angular+compiler@22.1.0_r_498db056153e8bd465e274cb4af7998c/node_modules/@sneat/extension-trackus-contract/fesm2022/sneat-extension-trackus-contract.mjs",
+      "file": "@sneat_extension-trackus-contract.js",
+      "fileHash": "8a00a419",
+      "needsInterop": false
+    },
+    "@sneat/space-components": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+space-components@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+com_0b3bf07e7ea43c0445dbaf9f9b2ca022/node_modules/@sneat/space-components/esm2022/sneat-space-components.js",
+      "file": "@sneat_space-components.js",
+      "fileHash": "fc56b0bb",
+      "needsInterop": false
+    },
+    "@sneat/space-services": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+space-services@0.24.0_f7b11126e583efddfeaada32dea0a236/node_modules/@sneat/space-services/esm2022/sneat-space-services.js",
+      "file": "@sneat_space-services.js",
+      "fileHash": "4f421310",
+      "needsInterop": false
+    },
+    "@sneat/ui": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/@sneat+ui@0.24.0_@angular+common@22.1.0_@angular+core@22.1.0_@angular+compiler@22.1.0_r_ea8edff1dcf812fdd3de06e86cd28148/node_modules/@sneat/ui/esm2022/sneat-ui.js",
+      "file": "@sneat_ui.js",
+      "fileHash": "4f72aebe",
+      "needsInterop": false
+    },
+    "ionicons": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/ionicons@8.1.0/node_modules/ionicons/dist/index.js",
+      "file": "ionicons.js",
+      "fileHash": "4efb89bb",
+      "needsInterop": false
+    },
+    "ionicons/icons": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/ionicons@8.1.0/node_modules/ionicons/icons/index.mjs",
+      "file": "ionicons_icons.js",
+      "fileHash": "a6efc59a",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../../../.wb/worktrees/deps-latest-trackus/sneat-co/trackus/frontend/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "668009b1",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "_private_export-chunk-BeT1MV7C": {
+      "file": "_private_export-chunk-BeT1MV7C.js",
+      "isDynamicEntry": false
+    },
+    "_resource-chunk-CdkAcUsr": {
+      "file": "_resource-chunk-CdkAcUsr.js",
+      "isDynamicEntry": false
+    },
+    "angular-fire-auth-CoU2KF9c": {
+      "file": "angular-fire-auth-CoU2KF9c.js",
+      "isDynamicEntry": false
+    },
+    "angular-fire-firestore-DCR0asCo": {
+      "file": "angular-fire-firestore-DCR0asCo.js",
+      "isDynamicEntry": false
+    },
+    "browser-Bn8d9Al6": {
+      "file": "browser-Bn8d9Al6.js",
+      "isDynamicEntry": false
+    },
+    "build-kveI5eh7": {
+      "file": "build-kveI5eh7.js",
+      "isDynamicEntry": false
+    },
+    "common-BP9C8LX3": {
+      "file": "common-BP9C8LX3.js",
+      "isDynamicEntry": false
+    },
+    "core-IEeiALod": {
+      "file": "core-IEeiALod.js",
+      "isDynamicEntry": false
+    },
+    "esm5-qvI8PXzX": {
+      "file": "esm5-qvI8PXzX.js",
+      "isDynamicEntry": false
+    },
+    "index-B_dQk_WE-DEiXcDe4": {
+      "file": "index-B_dQk_WE-DEiXcDe4.js",
+      "isDynamicEntry": false
+    },
+    "index.esm-Ct_48lif": {
+      "file": "index.esm-Ct_48lif.js",
+      "isDynamicEntry": false
+    },
+    "index.esm-XzcprBAn": {
+      "file": "index.esm-XzcprBAn.js",
+      "isDynamicEntry": false
+    },
+    "ionic-angular-standalone-It7wO93k": {
+      "file": "ionic-angular-standalone-It7wO93k.js",
+      "isDynamicEntry": false
+    },
+    "ios.transition-ClFrsIrS-Bt2X03z0": {
+      "file": "ios.transition-ClFrsIrS-Bt2X03z0.js",
+      "isDynamicEntry": false
+    },
+    "login-page.component-BXXm8Rkg": {
+      "file": "login-page.component-BXXm8Rkg.js",
+      "isDynamicEntry": true
+    },
+    "login-with-telegram.component-DEyQJvkX": {
+      "file": "login-with-telegram.component-DEyQJvkX.js",
+      "isDynamicEntry": false
+    },
+    "md.transition-D0msQmzI-CnzaIv6S": {
+      "file": "md.transition-D0msQmzI-CnzaIv6S.js",
+      "isDynamicEntry": false
+    },
+    "p-Baq1XyAy-Cm4bU29n": {
+      "file": "p-Baq1XyAy-Cm4bU29n.js",
+      "isDynamicEntry": false
+    },
+    "p-BmVRXR1y-of0FqPco": {
+      "file": "p-BmVRXR1y-of0FqPco.js",
+      "isDynamicEntry": false
+    },
+    "p-Bz0dSlXZ-CPUmi4r5": {
+      "file": "p-Bz0dSlXZ-CPUmi4r5.js",
+      "isDynamicEntry": false
+    },
+    "p-C1aScSTo-DuDzYjp6": {
+      "file": "p-C1aScSTo-DuDzYjp6.js",
+      "isDynamicEntry": false
+    },
+    "p-C4t5ymfq-Br_c86VW": {
+      "file": "p-C4t5ymfq-Br_c86VW.js",
+      "isDynamicEntry": true
+    },
+    "p-C53feagD-Brcz5Jev": {
+      "file": "p-C53feagD-Brcz5Jev.js",
+      "isDynamicEntry": false
+    },
+    "p-CHqRYvYm-DbRLqfOY": {
+      "file": "p-CHqRYvYm-DbRLqfOY.js",
+      "isDynamicEntry": false
+    },
+    "p-Cl0B-RWe-BYeMnXfX": {
+      "file": "p-Cl0B-RWe-BYeMnXfX.js",
+      "isDynamicEntry": false
+    },
+    "p-CtukzcyX-BUGaRRRT": {
+      "file": "p-CtukzcyX-BUGaRRRT.js",
+      "isDynamicEntry": false
+    },
+    "p-D13Eaw-8-D1S0HoFG": {
+      "file": "p-D13Eaw-8-D1S0HoFG.js",
+      "isDynamicEntry": false
+    },
+    "p-D5Ubpm7D-DAqKkI85": {
+      "file": "p-D5Ubpm7D-DAqKkI85.js",
+      "isDynamicEntry": true
+    },
+    "p-D6Ynv7Xh-CttMuelN": {
+      "file": "p-D6Ynv7Xh-CttMuelN.js",
+      "isDynamicEntry": false
+    },
+    "p-D7bSXQD3-DB0ui6VH": {
+      "file": "p-D7bSXQD3-DB0ui6VH.js",
+      "isDynamicEntry": true
+    },
+    "p-DIE4pXMl-BlmKJ0a8": {
+      "file": "p-DIE4pXMl-BlmKJ0a8.js",
+      "isDynamicEntry": false
+    },
+    "p-Sh0ICmPV-18I-up3z": {
+      "file": "p-Sh0ICmPV-18I-up3z.js",
+      "isDynamicEntry": true
+    },
+    "p-ZjP4CjeZ-D0eb17xX": {
+      "file": "p-ZjP4CjeZ-D0eb17xX.js",
+      "isDynamicEntry": false
+    },
+    "p-ijF0iCrA-CTsP9UH0": {
+      "file": "p-ijF0iCrA-CTsP9UH0.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-BYdF9Pnk": {
+      "file": "platform-browser-BYdF9Pnk.js",
+      "isDynamicEntry": false
+    },
+    "rolldown-runtime-D7D4PA-g": {
+      "file": "rolldown-runtime-D7D4PA-g.js",
+      "isDynamicEntry": false
+    },
+    "router-C2cUJRl8": {
+      "file": "router-C2cUJRl8.js",
+      "isDynamicEntry": false
+    },
+    "sign-in-from-email-link-page.component-B39_cYYu": {
+      "file": "sign-in-from-email-link-page.component-B39_cYYu.js",
+      "isDynamicEntry": true
+    },
+    "sneat-auth-core-CdGyliH7": {
+      "file": "sneat-auth-core-CdGyliH7.js",
+      "isDynamicEntry": false
+    },
+    "sneat-auth-ui-BsbK0cmN": {
+      "file": "sneat-auth-ui-BsbK0cmN.js",
+      "isDynamicEntry": false
+    },
+    "sneat-core-BJS6YnLH": {
+      "file": "sneat-core-BJS6YnLH.js",
+      "isDynamicEntry": false
+    },
+    "sneat-space-services-cOFgbYxC": {
+      "file": "sneat-space-services-cOFgbYxC.js",
+      "isDynamicEntry": false
+    },
+    "web-DU_U1B9N": {
+      "file": "web-DU_U1B9N.js",
+      "isDynamicEntry": true
+    }
+  }
+}
