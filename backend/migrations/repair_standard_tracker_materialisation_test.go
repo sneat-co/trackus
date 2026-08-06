@@ -28,11 +28,16 @@ func brokenStandardTrackerDbo() *dbo4trackus.TrackerDbo {
 	}
 }
 
+// insertTracker seeds a tracker record directly, bypassing BeforeSave
+// validation via dal.WithoutValidation. This suite exists to repair records
+// that fail their own Validate() (see brokenStandardTrackerDbo), so seeding
+// must be able to write exactly the corrupt shape under test — validating
+// the seed here would defeat the point of a repair test.
 func insertTracker(t *testing.T, ctx context.Context, db dal.DB, spaceID coretypes.SpaceID, trackerID string, data *dbo4trackus.TrackerDbo) {
 	t.Helper()
 	entry := dal4trackus.NewTrackerEntryWithData(spaceID, trackerID, data)
 	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		return tx.Insert(ctx, entry.Record)
+		return dal.WithoutValidation(tx).Insert(ctx, entry.Record)
 	}); err != nil {
 		t.Fatalf("failed to seed tracker %s/%s: %v", spaceID, trackerID, err)
 	}

@@ -18,8 +18,18 @@ type TrackerWorkerParams struct {
 	TrackerUpdates []update.Update
 }
 
+// GetRecords fetches the tracker record together with the space & module
+// records, plus any extra records the caller supplies (e.g. a target tracker
+// or target space involved in a share/unshare). It used to silently drop
+// those extra records instead of forwarding them to the underlying
+// TrackusSpaceWorkerParams.GetRecords, so a caller like shareTrackerTx or
+// unshareTrackerTx that asked for a target space/tracker to be fetched
+// alongside the primary records got back a record that was never queried —
+// see TEST-COVERAGE.md's "unshareTrackerTx targetTracker block" entry for the
+// symptom this produced.
 func (v TrackerWorkerParams) GetRecords(ctx context.Context, tx dal.ReadwriteTransaction, records ...record.Record) (err error) {
-	return v.TrackusSpaceWorkerParams.GetRecords(ctx, tx, v.Tracker.Record)
+	records = append(records, v.Tracker.Record)
+	return v.TrackusSpaceWorkerParams.GetRecords(ctx, tx, records...)
 }
 
 func NewTrackerWorkerParams(moduleParams *TrackusSpaceWorkerParams, trackerID string) *TrackerWorkerParams {

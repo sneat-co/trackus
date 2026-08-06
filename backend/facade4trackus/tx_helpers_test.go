@@ -16,9 +16,11 @@ import (
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
+	"github.com/strongo/strongoapp/with"
 )
 
 // errTest is a sentinel error used in tests.
@@ -29,8 +31,33 @@ func newTestUserCtx(ctx context.Context, userID string) facade.ContextWithUser {
 	return facade.NewContextWithUserID(ctx, userID)
 }
 
+// newValidTestSpaceEntry builds a space record that satisfies
+// dbo4spaceus.SpaceDbo.Validate(), matching the shape facade4spaceus.CreateSpace
+// itself writes (SpaceBrief + CreatedFields + IncreaseVersion).
+//
+// Every *WorkerParams.GetRecords in dal4spaceus transactionally reloads and
+// validates the root space record regardless of UserCtx (see that package's
+// GetRecords doc comment) — a zero-value SpaceDbo fails that (missing
+// "type"), so any test fixture that reaches GetRecords needs one of these
+// instead of a bare dbo4spaceus.NewSpaceEntry.
+func newValidTestSpaceEntry(spaceID coretypes.SpaceID) dbo4spaceus.SpaceEntry {
+	space := dbo4spaceus.NewSpaceEntry(spaceID)
+	now := time.Now()
+	space.Data.SpaceBrief = dbo4spaceus.SpaceBrief{
+		Type:   coretypes.SpaceTypeGroup,
+		Status: dbmodels.StatusActive,
+	}
+	space.Data.CreatedFields = with.CreatedFields{
+		CreatedAtField: with.CreatedAtField{CreatedAt: now},
+		CreatedByField: with.CreatedByField{CreatedBy: "test-user"},
+	}
+	space.Data.IncreaseVersion(now, "test-user")
+	return space
+}
+
 // buildTrackusSpaceWorkerParams builds a TrackusSpaceWorkerParams for direct Tx-function tests.
-// UserCtx is nil so GetRecords does NOT append the space record or validate it.
+// UserCtx is nil so GetRecords does not check space membership — see
+// newValidTestSpaceEntry for why the space record itself still needs to be valid.
 func buildTrackusSpaceWorkerParams(
 	spaceID coretypes.SpaceID,
 	spaceModuleDbo *dbo4trackus.TrackusSpaceDbo,
@@ -38,7 +65,7 @@ func buildTrackusSpaceWorkerParams(
 ) *dal4trackus.TrackusSpaceWorkerParams {
 	spaceWorkerParams := &dal4spaceus.SpaceWorkerParams{
 		UserCtx: nil,
-		Space:   dbo4spaceus.NewSpaceEntry(spaceID),
+		Space:   newValidTestSpaceEntry(spaceID),
 		Started: time.Now(),
 	}
 	params := dal4spaceus.NewSpaceModuleWorkerParams(const4trackus.ExtensionID, spaceWorkerParams, spaceModuleDbo)
