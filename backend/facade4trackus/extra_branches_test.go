@@ -537,9 +537,15 @@ func TestGetTrackusSpace_Success(t *testing.T) {
 
 	db := dalgo2memory.NewDB()
 
-	// Seed a trackus space entry.
+	// Seed a trackus space entry. TrackusSpaceDbo.Validate() requires at least
+	// one of Trackers/ArchivedTrackers/RitualPulse to be populated (a module
+	// record with none of the three never occurs via any production write
+	// path — create_tracker.go always adds the new tracker to Trackers before
+	// inserting, and SetRitualPulseMode always sets RitualPulse first), so an
+	// empty Trackers map alone does not make a valid fixture here; a
+	// zero-value RitualPulseConfig is the simplest thing that satisfies it.
 	spaceEntry := dal4trackus.NewTrackusSpaceEntry("space1")
-	spaceEntry.Data.Trackers = map[string]*dbo4trackus.TrackerBrief{}
+	spaceEntry.Data.RitualPulse = &dbo4trackus.RitualPulseConfig{}
 	if err := db.RunReadwriteTransaction(func() context.Context {
 		return testContext
 	}(), func(ctx context.Context, tx dal.ReadwriteTransaction) error {
@@ -1072,9 +1078,12 @@ func TestDelayedUpdateSubscribedTrackers_EnqueueErrorInLoop(t *testing.T) {
 	tracker := dal4trackus.NewTrackerEntry("src", "tracker1")
 	tracker.Data.Status = dbo4trackus.TrackerStatusActive
 	tracker.Data.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackByContact}
+	tracker.Data.Categories = []dbo4trackus.TrackerCategory{dbo4trackus.TrackerCategoryTest}
+	tracker.Data.ValueType = dbo4trackus.ValueTypeInt
+	tracker.Data.NumberKind = dbo4trackus.NumberKindSummable
 	tracker.Data.SharedTo = coretypes.SharedToMap{
 		"contact:c1": {
-			"targetspace": {ByUserID: "user1"},
+			"targetspace": {ByUserID: "user1", Permissions: []coretypes.Permission{dbo4trackus.PermissionView}},
 		},
 	}
 	if err := db.RunReadwriteTransaction(func() context.Context {

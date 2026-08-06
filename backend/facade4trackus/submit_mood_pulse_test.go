@@ -31,32 +31,26 @@ func (c pulseContactTx) Get(_ context.Context, r record.Record) error {
 
 // GetMulti seeds the space record (so membership passes) and preserves any pre-loaded
 // records (e.g. the trackus space-module record carrying the pulse config).
+//
+// It used to gate this on an "is the record fresh" probe (calling Exists()
+// and recovering from the panic a not-yet-SetError'd record used to raise).
+// dal-go/record now marks a record constructed via NewRecordWithData /
+// NewDataWithID as existing immediately (data was supplied, not retrieved —
+// see that package's NewRecordWithData doc comment), so Exists() no longer
+// panics and every record looked "already loaded". Discriminating by the
+// record's concrete data type instead is both simpler and doesn't depend on
+// that internal state: the space record (dbo4spaceus.SpaceDbo) is always the
+// incidental one this fake needs to seed; every other record type
+// (the trackus space-module, the tracker) is already configured by
+// buildTrackerWorkerParams/buildPulseParams and must be left alone.
 func (c pulseContactTx) GetMulti(_ context.Context, records []record.Record) error {
 	for _, r := range records {
-		// A fresh record (no error yet) panics on Exists(); a pre-loaded one does not.
-		fresh := isFreshRecord(r)
-		if !fresh {
-			continue // preserve pre-loaded records (trackus module config, etc.)
-		}
-		r.SetError(nil)
 		if d, ok := r.Data().(*dbo4spaceus.SpaceDbo); ok {
+			r.SetError(nil)
 			seedValidSpaceDbo(d, "user1")
-		} else {
-			r.SetError(record.ErrRecordNotFound)
 		}
 	}
 	return nil
-}
-
-// isFreshRecord reports whether a record has never had its error/data set (calling Exists panics).
-func isFreshRecord(r record.Record) (fresh bool) {
-	defer func() {
-		if rec := recover(); rec != nil {
-			fresh = true
-		}
-	}()
-	_ = r.Exists()
-	return false
 }
 
 // buildPulseParams builds tracker worker params carrying a real userID.

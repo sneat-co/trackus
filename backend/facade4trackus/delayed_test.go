@@ -135,13 +135,14 @@ func TestDelayUpdateSubscribedTracker_EnqueueError(t *testing.T) {
 }
 
 // buildSpaceItemWorkerParams builds a SpaceItemWorkerParams for delayedUpdateSubscribedTrackerTx tests.
-// UserCtx is nil so GetRecords skips user-ID / space-record validation.
+// UserCtx is nil so GetRecords skips the user-ID / membership check — but the
+// space record itself is still always fetched and validated regardless of
+// UserCtx, hence newValidTestSpaceEntry rather than a bare NewSpaceEntry; see
+// that helper's doc comment.
 func buildSpaceItemWorkerParams(spaceID coretypes.SpaceID, trackerDbo *dbo4trackus.TrackerDbo, trackerExists bool) *dal4spaceus.SpaceItemWorkerParams[*dbo4trackus.TrackusSpaceDbo, *dbo4trackus.TrackerDbo] {
-	// Construct SpaceWorkerParams directly with nil UserCtx; UserID() returns ""
-	// so GetRecords will not append the space record and will not call Validate().
 	spaceWorkerParams := &dal4spaceus.SpaceWorkerParams{
 		UserCtx: nil,
-		Space:   dbo4spaceus.NewSpaceEntry(spaceID),
+		Space:   newValidTestSpaceEntry(spaceID),
 		Started: time.Now(),
 	}
 	moduleParams := dal4spaceus.NewSpaceModuleWorkerParams(const4trackus.ExtensionID, spaceWorkerParams, new(dbo4trackus.TrackusSpaceDbo))
@@ -418,6 +419,9 @@ func TestDelayedUpdateSubscribedTrackers_WithSharedTo(t *testing.T) {
 	tracker := dal4trackus.NewTrackerEntry("src", "tracker1")
 	tracker.Data.Status = dbo4trackus.TrackerStatusActive
 	tracker.Data.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackByContact}
+	tracker.Data.Categories = []dbo4trackus.TrackerCategory{dbo4trackus.TrackerCategoryTest}
+	tracker.Data.ValueType = dbo4trackus.ValueTypeInt
+	tracker.Data.NumberKind = dbo4trackus.NumberKindSummable
 	tracker.Data.SharedTo = coretypes.SharedToMap{
 		"contact:c1": {
 			"targetspace": {ByUserID: "user1", Permissions: []coretypes.Permission{dbo4trackus.PermissionView}},
