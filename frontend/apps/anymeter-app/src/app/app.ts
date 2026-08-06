@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import {
@@ -59,6 +59,12 @@ import { filter, map } from 'rxjs';
       }
     `,
   ],
+  // Angular v22's `nx migrate` schematic added this explicitly to preserve
+  // this component's pre-v22 default (non-OnPush) change-detection behavior.
+  // Switching to OnPush is a separate, unverified behavior change out of
+  // scope for this dependency bump.
+  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonApp,
     IonSplitPane,
