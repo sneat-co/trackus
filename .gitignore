@@ -16,5 +16,9 @@ dist/
 .nx/cache
 .nx/workspace-data
 
+# Angular build cache. frontend/.gitignore already ignores frontend/.angular,
+# but an ng/nx command run from the repo root drops one here too.
+.angular/
+
 # Firebase Hosting deploy cache
 .firebase/
