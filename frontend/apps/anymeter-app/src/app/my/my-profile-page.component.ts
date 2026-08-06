@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   IonBackButton,
   IonButtons,
@@ -25,6 +25,12 @@ import { UserCountryComponent } from '@sneat/components';
     UserAuthAccountsComponent,
     UserCountryComponent,
   ],
+  // Angular v22's `nx migrate` schematic added this explicitly to preserve
+  // this component's pre-v22 default (non-OnPush) change-detection behavior.
+  // Switching to OnPush is a separate, unverified behavior change out of
+  // scope for this dependency bump.
+  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <ion-header>
       <ion-toolbar color="light">
