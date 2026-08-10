@@ -8,6 +8,9 @@ Coverage metrics (as of the run that produced this file):
 These numbers predate the dalgo v0.64 adoption fix below, which turned one
 "production-bug" gap into real coverage; they have not been recomputed since.
 
+These numbers predate the dalgo v0.64 adoption fix below, which turned one
+"production-bug" gap into real coverage; they have not been recomputed since.
+
 ## Seams added
 
 None. (Reused the existing `runTrackerWorker` seam via the `withFakeTrackerWorker`
