@@ -5,7 +5,7 @@ go 1.26.1
 require (
 	github.com/dal-go/dalgo v0.64.5
 	github.com/sneat-co/sneat-core-modules v0.59.5
-	github.com/sneat-co/sneat-go-core v0.62.2
+	github.com/sneat-co/sneat-go-core v0.63.0
 	github.com/stretchr/testify v1.11.1
 	github.com/strongo/decimal v0.1.2
 	github.com/strongo/delaying v0.2.3
