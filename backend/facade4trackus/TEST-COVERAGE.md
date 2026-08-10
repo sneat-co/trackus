@@ -2,8 +2,8 @@
 
 Coverage metrics (as of the run that produced this file):
 - pre-run: 91.8% of statements
-- post-run: 94.7% of statements
-- uncovered statements remaining: 16 (all documented below)
+- post-run: 95.9% of statements
+- uncovered statements remaining: 9 (all documented below)
 
 These numbers predate the dalgo v0.64 adoption fix below, which turned one
 "production-bug" gap into real coverage; they have not been recomputed since.
