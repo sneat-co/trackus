@@ -20,7 +20,7 @@ import {
   IonLabel,
   IonList,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { AnalyticsService, IIdAndBrief, IIdAndOptionalDbo } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';

@@ -17,7 +17,7 @@ import {
   IonItem,
   IonItemDivider,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IIdAndBrief } from '@sneat/core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import {

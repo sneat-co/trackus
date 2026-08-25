@@ -9,7 +9,7 @@ import {
   IonIcon,
   IonItem,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { ITracker } from '@sneat/extension-trackus-contract';
 import { TrackerFormComponent } from './tracker-form.component';
