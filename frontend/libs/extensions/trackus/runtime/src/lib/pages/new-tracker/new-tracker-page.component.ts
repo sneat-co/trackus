@@ -8,7 +8,7 @@ import {
   IonMenuButton,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SpaceBaseComponent } from '@sneat/space-components';
 import { SpaceServiceModule } from '@sneat/space-services';
 import { NewTrackerFormComponent } from '../../components/new-tracker/new-tracker-form.component';

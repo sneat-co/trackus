@@ -16,7 +16,7 @@ import {
   IonItem,
   IonLabel,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { ClassName, SneatBaseComponent } from '@sneat/ui';
 import { distinctUntilChanged, map } from 'rxjs';
