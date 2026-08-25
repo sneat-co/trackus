@@ -1,2 +1,0 @@
-import { a as trackSpaceIdAndTypeFromRouteParameter, c as SpaceNavService, i as SpaceContextService, l as SpaceServiceModule, n as WithSpaceInput, o as GlobalSpaceItemService, r as SpaceModuleService, s as ModuleSpaceItemService, t as spaceHomeRedirectGuard, u as SpaceService } from "./sneat-space-services-cOFgbYxC.js";
-export { GlobalSpaceItemService, ModuleSpaceItemService, SpaceContextService, SpaceModuleService, SpaceNavService, SpaceService, SpaceServiceModule, WithSpaceInput, spaceHomeRedirectGuard, trackSpaceIdAndTypeFromRouteParameter };

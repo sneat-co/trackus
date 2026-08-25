@@ -1,3 +1,0 @@
-import { a as UserRequiredFieldsService, c as authRoutes, i as UserAuthAccountsComponent, n as PersonNamesPipe, o as UserRequiredFieldsModalComponent, r as personNames, s as SneatAuthRoutingModule, t as AuthMenuItemComponent } from "./sneat-auth-ui-BsbK0cmN.js";
-import { n as TelegramLoginConfig, r as resolveTelegramBotID } from "./login-with-telegram.component-DEyQJvkX.js";
-export { AuthMenuItemComponent, PersonNamesPipe, SneatAuthRoutingModule, TelegramLoginConfig, UserAuthAccountsComponent, UserRequiredFieldsModalComponent, UserRequiredFieldsService, authRoutes, personNames, resolveTelegramBotID };
