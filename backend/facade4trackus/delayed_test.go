@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
 	dalrecord "github.com/dal-go/record"
@@ -15,6 +14,7 @@ import (
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
@@ -330,7 +330,7 @@ func TestGetTrackusSpace_DBError(t *testing.T) {
 func TestGetTracker_NotFound(t *testing.T) {
 	testContext := context.Background()
 	testContext = facade.WithSneatDBProvider(testContext, func(_ context.Context) (dal.DB, error) {
-		return dalgo2memory.NewDB(), nil
+		return sneatcoretesting.NewInMemoryTestDB(), nil
 	})
 
 	_, err := GetTracker(func() context.Context {
@@ -344,7 +344,7 @@ func TestGetTracker_NotFound(t *testing.T) {
 func TestGetTrackusSpace_NotFound(t *testing.T) {
 	testContext := context.Background()
 	testContext = facade.WithSneatDBProvider(testContext, func(_ context.Context) (dal.DB, error) {
-		return dalgo2memory.NewDB(), nil
+		return sneatcoretesting.NewInMemoryTestDB(), nil
 	})
 
 	_, err := GetTrackusSpace(func() context.Context {
@@ -377,7 +377,7 @@ func TestDelayedUpdateSubscribedTrackers_NoSharedTo(t *testing.T) {
 	testContext := context.Background()
 	testContext = // memory DB returns not-found → GetTracker returns error
 		facade.WithSneatDBProvider(testContext, func(_ context.Context) (dal.DB, error) {
-			return dalgo2memory.NewDB(), nil
+			return sneatcoretesting.NewInMemoryTestDB(), nil
 		})
 
 	err := delayedUpdateSubscribedTrackers(func() context.Context {
@@ -415,7 +415,7 @@ func TestDelayedUpdateSubscribedTrackers_WithSharedTo(t *testing.T) {
 	fd := &fakeDelayer{id: "single"}
 	updateSubscribedTrackerDelayer = fd
 
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	tracker := dal4trackus.NewTrackerEntry("src", "tracker1")
 	tracker.Data.Status = dbo4trackus.TrackerStatusActive
 	tracker.Data.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackByContact}
