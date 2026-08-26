@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
 	"github.com/dal-go/record"
@@ -18,6 +17,7 @@ import (
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dal4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
@@ -535,7 +535,7 @@ func TestDeleteTrackerEntryTx_DeleteByPointIDsWithEntity(t *testing.T) {
 func TestGetTrackusSpace_Success(t *testing.T) {
 	testContext := context.Background()
 
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 
 	// Seed a trackus space entry. TrackusSpaceDbo.Validate() requires at least
 	// one of Trackers/ArchivedTrackers/RitualPulse to be populated (a module
@@ -574,7 +574,7 @@ func TestGetTrackusSpace_Success(t *testing.T) {
 func TestGetTracker_Success(t *testing.T) {
 	testContext := context.Background()
 
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	trackerEntry := dal4trackus.NewTrackerEntry("space1", "tracker1")
 	trackerEntry.Data.Title = "Test Tracker"
 	trackerEntry.Data.Status = dbo4trackus.TrackerStatusActive
@@ -1074,7 +1074,7 @@ func TestDelayedUpdateSubscribedTrackers_EnqueueErrorInLoop(t *testing.T) {
 
 	updateSubscribedTrackerDelayer = &fakeDelayer{id: "single", enqueueErr: errors.New("enqueue fail")}
 
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	tracker := dal4trackus.NewTrackerEntry("src", "tracker1")
 	tracker.Data.Status = dbo4trackus.TrackerStatusActive
 	tracker.Data.TrackBy = []dbo4trackus.TrackBy{dbo4trackus.TrackByContact}

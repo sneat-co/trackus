@@ -73,7 +73,7 @@ jobs:
     # Pin the validated reusable workflow revision. Advancing this requires
     # reviewing newly introduced third-party Actions against this repository's
     # Actions allowlist first.
-    uses: strongo/cicd/.github/workflows/workflow.yml@63952f8f48296bf5cbce9c91be579827b7b9cd06
+    uses: strongo/cicd/.github/workflows/workflow.yml@d015321b71acdf578f853ae65998efcb7f2849bb
     permissions:
       contents: write
     secrets:
