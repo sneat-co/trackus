@@ -6,8 +6,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/sneat-co/ext-trackus/backend/convo4trackus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
+	"github.com/sneat-co/sneat-ext-contracts/trackus/convo4trackus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 	"github.com/sneat-co/trackus/backend/dto4trackus"
