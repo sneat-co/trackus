@@ -1,5 +1,5 @@
 import { Injectable, inject, Injector } from '@angular/core';
-import { Firestore as AngularFirestore } from '@angular/fire/firestore';
+import { Firestore as AngularFirestore } from 'firebase/firestore';
 import { SpaceModuleService } from '@sneat/space-services';
 import { ITrackusSpaceDbo } from '@sneat/extension-trackus-contract';
 

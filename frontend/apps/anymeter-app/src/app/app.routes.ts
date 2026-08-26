@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
-import { AuthGuard } from '@angular/fire/auth-guard';
-import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { spaceHomeRedirectGuard } from './space-home-redirect.guard';
 
 export const appRoutes: Route[] = [
@@ -15,20 +14,20 @@ export const appRoutes: Route[] = [
     redirectTo: 'trackers',
   },
   {
-    // The app "home". Unauthenticated visitors -> /login (AuthGuard). Signed-in
-    // visitors are redirected to their active space's trackers (or their family
-    // space's trackers) by spaceHomeRedirectGuard('trackers'); the spaces-list
-    // component here only renders as a fallback for users with no space yet.
+    // The app "home". Unauthenticated visitors -> /login (sneatAuthGuard).
+    // Signed-in visitors are redirected to their active space's trackers (or
+    // their family space's trackers) by spaceHomeRedirectGuard('trackers');
+    // the spaces-list component here only renders as a fallback for users
+    // with no space yet.
     path: 'trackers',
     pathMatch: 'full',
     loadComponent: () =>
       import('./home/trackus-home-page.component').then(
         (m) => m.TrackusHomePageComponent,
       ),
-    canActivate: [AuthGuard, spaceHomeRedirectGuard('trackers')],
+    canActivate: [sneatAuthGuard, spaceHomeRedirectGuard('trackers')],
     data: {
       title: 'My trackers',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
     },
   },
   {
@@ -53,7 +52,7 @@ export const appRoutes: Route[] = [
       import('./my/my-profile-page.component').then(
         (m) => m.MyProfilePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: { title: 'My profile', authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'My profile' },
   },
 ];
