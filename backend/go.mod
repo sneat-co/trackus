@@ -6,7 +6,7 @@ toolchain go1.27.0
 
 require (
 	github.com/dal-go/dalgo v0.66.1
-	github.com/sneat-co/sneat-core-modules v0.59.5
+	github.com/sneat-co/sneat-core-modules v0.65.13
 	github.com/sneat-co/sneat-go-core v0.66.3
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/decimal v0.1.2
@@ -18,7 +18,10 @@ require (
 	go.uber.org/mock v0.6.0
 )
 
-require go.yaml.in/yaml/v3 v3.0.5 // indirect
+require (
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/text v0.41.0 // indirect
+)
 
 require (
 	github.com/RoaringBitmap/roaring/v2 v2.25.0 // indirect
