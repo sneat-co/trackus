@@ -1,3 +1,4 @@
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { appRoutes } from './app.routes';
 
 describe('appRoutes', () => {
@@ -13,11 +14,11 @@ describe('appRoutes', () => {
     const home = appRoutes.find((r) => r.path === 'trackers');
     expect(home).toBeDefined();
     expect(typeof home?.loadComponent).toBe('function');
-    // Two guards: AuthGuard (login redirect) + spaceHomeRedirectGuard('trackers')
-    // which sends a signed-in user to /space/{type}/{id}/trackers (family space
-    // when none is active).
+    // Two guards: sneatAuthGuard (redirects an unauthenticated visitor to
+    // /login) + spaceHomeRedirectGuard('trackers'), which sends a signed-in
+    // user to /space/{type}/{id}/trackers (family space when none is active).
     expect(home?.canActivate?.length).toBe(2);
-    expect(typeof home?.data?.['authGuardPipe']).toBe('function');
+    expect(home?.canActivate?.[0]).toBe(sneatAuthGuard);
   });
 
   it('mounts the space-scoped routes lazily', () => {
