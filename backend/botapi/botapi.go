@@ -17,7 +17,7 @@ package botapi
 import (
 	"context"
 
-	"github.com/sneat-co/ext-trackus/backend/convo4trackus"
+	"github.com/sneat-co/sneat-ext-contracts/trackus/convo4trackus"
 	"github.com/sneat-co/sneat-go-core/facade"
 )
 

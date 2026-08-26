@@ -9,7 +9,7 @@ import (
 	"github.com/dal-go/record"
 	"github.com/strongo/validation"
 
-	"github.com/sneat-co/ext-trackus/backend/convo4trackus"
+	"github.com/sneat-co/sneat-ext-contracts/trackus/convo4trackus"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 )
