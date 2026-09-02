@@ -23,6 +23,7 @@ import {
 import { ISelectItem, SelectFromListComponent } from '@sneat/ui';
 import { ErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
+import { SpaceNavService } from '@sneat/space-services';
 import {
   ICreateTrackerRequest,
   NumberKind,
@@ -90,6 +91,7 @@ export class NewTrackerFormComponent {
 
   private readonly errorLogger = inject(ErrorLogger);
   private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
+  private readonly spaceNavService = inject(SpaceNavService);
 
   protected readonly trackByOptions: readonly ISelectItem[] = [
     {
@@ -185,8 +187,18 @@ export class NewTrackerFormComponent {
       numberKind: this.$numberKind() || undefined,
     };
     this.trackusApiService.createTracker(request).subscribe({
-      next: () => {
-        // Tracker created successfully
+      next: (resp) => {
+        this.spaceNavService
+          .navigateForwardToSpacePage(
+            this.space(),
+            'trackers/' + resp.trackerID,
+            { replaceUrl: true },
+          )
+          .catch(
+            this.errorLogger.logErrorHandler(
+              'failed to navigate to new tracker page',
+            ),
+          );
       },
       error: (err) => {
         this.errorLogger.logError(err, 'Failed to create tracker');

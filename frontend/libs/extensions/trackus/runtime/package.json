@@ -12,6 +12,7 @@
     "@ionic/angular": ">=9.0.0 <10.0.0",
     "rxjs": "^7.0.0",
     "@sneat/auth-core": "0.27.6",
+    "@sneat/app": "0.27.6",
     "@sneat/api": "0.27.6",
     "@sneat/core": "0.27.6",
     "@sneat/space-components": "0.27.6",
