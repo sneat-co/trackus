@@ -9,7 +9,10 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { SpaceBaseComponent } from '@sneat/space-components';
+import {
+  SpaceBaseComponent,
+  SpaceComponentBaseParams,
+} from '@sneat/space-components';
 import { SpaceServiceModule } from '@sneat/space-services';
 import { NewTrackerFormComponent } from '../../components/new-tracker/new-tracker-form.component';
 import { ClassName } from '@sneat/ui';
@@ -34,6 +37,7 @@ import { ClassName } from '@sneat/ui';
       provide: ClassName,
       useValue: 'NewTrackerPageComponent',
     },
+    SpaceComponentBaseParams,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
