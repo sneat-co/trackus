@@ -91,7 +91,7 @@ func delayedUpdateSubscribedTracker(ctx context.Context, args updateSubscribedTr
 		ID: args.TrackerID,
 	}
 	ctxWithUser := facade.NewContextWithUserID(ctx, args.UserID)
-	if err = dal4spaceus.RunSpaceItemWorker[*dbo4trackus.TrackusSpaceDbo, *dbo4trackus.TrackerDbo](
+	return runSpaceItemWorker(
 		ctxWithUser,
 		request,
 		const4trackus.ExtensionID,
@@ -101,10 +101,7 @@ func delayedUpdateSubscribedTracker(ctx context.Context, args updateSubscribedTr
 		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *dal4spaceus.SpaceItemWorkerParams[*dbo4trackus.TrackusSpaceDbo, *dbo4trackus.TrackerDbo]) (err error) {
 			return delayedUpdateSubscribedTrackerTx(ctx, tx, params, args)
 		},
-	); err != nil {
-		return err
-	}
-	return err
+	)
 }
 
 func delayedUpdateSubscribedTrackerTx(

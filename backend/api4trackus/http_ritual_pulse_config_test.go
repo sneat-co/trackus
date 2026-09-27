@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/sneat-co/sneat-go-core/apicore/verify"
@@ -45,26 +46,48 @@ func TestHttpGetRitualPulseConfig(t *testing.T) {
 	stubVerify(t)
 	orig := getRitualPulseConfig
 	t.Cleanup(func() { getRitualPulseConfig = orig })
-	getRitualPulseConfig = func(_ context.Context, _ dto4trackus.GetRitualPulseConfigRequest) (dto4trackus.RitualPulseConfigResponse, error) {
-		return dto4trackus.RitualPulseConfigResponse{
-			Modes: map[dbo4trackus.RitualType]dbo4trackus.PulseMode{
-				dbo4trackus.RitualTypeRetro:   dbo4trackus.PulseModeRequired,
-				dbo4trackus.RitualTypeStandup: dbo4trackus.PulseModeDisabled,
-			},
-		}, nil
-	}
 
-	w := doPost(t, httpGetRitualPulseConfig, map[string]string{"spaceID": "space1"})
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
-	}
-	var resp dto4trackus.RitualPulseConfigResponse
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if resp.Modes[dbo4trackus.RitualTypeRetro] != dbo4trackus.PulseModeRequired {
-		t.Errorf("unexpected modes: %+v", resp.Modes)
-	}
+	t.Run("success", func(t *testing.T) {
+		getRitualPulseConfig = func(_ context.Context, _ dto4trackus.GetRitualPulseConfigRequest) (dto4trackus.RitualPulseConfigResponse, error) {
+			return dto4trackus.RitualPulseConfigResponse{
+				Modes: map[dbo4trackus.RitualType]dbo4trackus.PulseMode{
+					dbo4trackus.RitualTypeRetro:   dbo4trackus.PulseModeRequired,
+					dbo4trackus.RitualTypeStandup: dbo4trackus.PulseModeDisabled,
+				},
+			}, nil
+		}
+
+		w := doPost(t, httpGetRitualPulseConfig, map[string]string{"spaceID": "space1"})
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+		}
+		var resp dto4trackus.RitualPulseConfigResponse
+		if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		if resp.Modes[dbo4trackus.RitualTypeRetro] != dbo4trackus.PulseModeRequired {
+			t.Errorf("unexpected modes: %+v", resp.Modes)
+		}
+	})
+
+	t.Run("decode_error", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/x", strings.NewReader("{invalid json"))
+		w := httptest.NewRecorder()
+		httpGetRitualPulseConfig(w, req)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400, got %d", w.Code)
+		}
+	})
+
+	t.Run("handler_error", func(t *testing.T) {
+		getRitualPulseConfig = func(_ context.Context, _ dto4trackus.GetRitualPulseConfigRequest) (dto4trackus.RitualPulseConfigResponse, error) {
+			return dto4trackus.RitualPulseConfigResponse{}, errors.New("boom")
+		}
+		w := doPost(t, httpGetRitualPulseConfig, map[string]string{"spaceID": "space1"})
+		if w.Code != http.StatusInternalServerError {
+			t.Fatalf("expected 500, got %d", w.Code)
+		}
+	})
 }
 
 func TestHttpSetRitualPulseMode(t *testing.T) {
@@ -83,6 +106,15 @@ func TestHttpSetRitualPulseMode(t *testing.T) {
 		})
 		if w.Code != http.StatusOK {
 			t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+		}
+	})
+
+	t.Run("decode_error", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/x", strings.NewReader("{invalid json"))
+		w := httptest.NewRecorder()
+		httpSetRitualPulseMode(w, req)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400, got %d", w.Code)
 		}
 	})
 

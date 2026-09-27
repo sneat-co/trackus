@@ -97,13 +97,15 @@ type RepairOptions struct {
 	DryRun bool
 }
 
+var readAllTrackerRecords = allTrackerRecords
+
 // RepairStandardTrackerMaterialisationWithOptions is
 // RepairStandardTrackerMaterialisation with explicit options — notably
 // RepairOptions.DryRun, for assessing a production database before mutating it.
 func RepairStandardTrackerMaterialisationWithOptions(
 	ctx context.Context, db dal.DB, options RepairOptions,
 ) (result RepairResult, err error) {
-	trackerRecords, err := allTrackerRecords(ctx, db)
+	trackerRecords, err := readAllTrackerRecords(ctx, db)
 	if err != nil {
 		return result, fmt.Errorf("failed to list tracker records across all spaces: %w", err)
 	}

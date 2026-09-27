@@ -48,7 +48,7 @@ func deleteTrackerEntryTx(ctx context.Context, tx dal.ReadwriteTransaction, requ
 		}
 		return true
 	}
-	deleteForEntity := func(entityRef coretypes.EntityRef) (err error) {
+	deleteForEntity := func(entityRef coretypes.EntityRef) {
 		if params.Tracker.Record.Exists() {
 			if entries, ok := params.Tracker.Data.Entries[string(entityRef)]; ok {
 				var removedCount int
@@ -65,7 +65,6 @@ func deleteTrackerEntryTx(ctx context.Context, tx dal.ReadwriteTransaction, requ
 				}
 			}
 		}
-		return
 	}
 
 	if request.EntityRef != "" && len(request.PointIDs) == 0 {
@@ -75,17 +74,15 @@ func deleteTrackerEntryTx(ctx context.Context, tx dal.ReadwriteTransaction, requ
 				params.TrackerUpdates = append(params.TrackerUpdates, update.DeleteByFieldPath("entries", string(request.EntityRef)))
 				params.Tracker.Record.MarkAsChanged()
 			}
-		} else if err = deleteForEntity(request.EntityRef); err != nil {
-			return
+		} else {
+			deleteForEntity(request.EntityRef)
 		}
 	} else if request.EntityRef == "" && len(request.PointIDs) == 0 {
 		for entityRef := range params.Tracker.Data.Entries {
-			if err = deleteForEntity(coretypes.EntityRef(entityRef)); err != nil {
-				return
-			}
+			deleteForEntity(coretypes.EntityRef(entityRef))
 		}
-	} else if err = deleteForEntity(request.EntityRef); err != nil {
-		return
+	} else {
+		deleteForEntity(request.EntityRef)
 	}
 
 	return nil

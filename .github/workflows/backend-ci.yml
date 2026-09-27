@@ -84,5 +84,5 @@ jobs:
       GOPRIVATE: github.com/sneat-co
       goprivate_git_host: github.com/sneat-co
       tag_prefix: backend/v
-      # Measured after extraction; keep this floor non-decreasing.
-      min_test_coverage_percent: 81.9
+      # Measured after reaching 100% test coverage; keep this floor non-decreasing.
+      min_test_coverage_percent: 100

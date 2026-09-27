@@ -4,6 +4,7 @@ package botapi_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -31,8 +32,22 @@ type autoContactResolver struct{}
 // Contactus contact in any space, for tests covering "caller has no
 // contact" without needing a per-test resolver swap.
 const noContactUserID = "user-with-no-contact"
+const resolverErrorUserID = "user-error-resolving-contact"
+const resolverFailOnSecondCallUserID = "user-fail-second-resolve"
+
+var failSecondResolveCalls int
 
 func (autoContactResolver) ContactIDByUser(_ context.Context, _ dal.ReadTransaction, _ coretypes.SpaceID, userID string) (string, error) {
+	if userID == resolverFailOnSecondCallUserID {
+		failSecondResolveCalls++
+		if failSecondResolveCalls > 1 {
+			return "", errors.New("resolver error on second call")
+		}
+		return "contact-" + userID, nil
+	}
+	if userID == resolverErrorUserID {
+		return "", errors.New("resolver error")
+	}
 	if userID == "" || userID == noContactUserID {
 		return "", nil
 	}
@@ -270,6 +285,14 @@ func TestPort_AddEntry_UnknownTracker_IsNotFound(t *testing.T) {
 	if !port.IsTrackerNotFound(err) {
 		t.Errorf("IsTrackerNotFound(%v) = false, want true", err)
 	}
+
+	_, getErr := port.GetTracker(ctx, userID, string(spaceID), "not_a_real_tracker")
+	if getErr == nil {
+		t.Fatal("expected an error for GetTracker with unknown tracker ID")
+	}
+	if !port.IsTrackerNotFound(getErr) {
+		t.Errorf("IsTrackerNotFound(getErr) = false, want true")
+	}
 }
 
 // TestPort_CreateTracker_ThenAddEntry covers creating a non-standard tracker
@@ -415,3 +438,72 @@ func TestPort_GetTracker_NoContact_ReturnsOwnEmptyView(t *testing.T) {
 		t.Errorf("expected an empty view for a caller with no contact, got %d entries: %+v", len(tracker.Entries), tracker.Entries)
 	}
 }
+
+func TestPort_CreateTracker_Errors(t *testing.T) {
+	ctx := context.Background()
+	port := botapi.NewPort()
+
+	// Unsupported ValueType
+	_, err := port.CreateTracker(ctx, "user1", convo4trackus.CreateTrackerRequest{
+		SpaceID:   "s1",
+		ValueType: "unsupported",
+	})
+	if err == nil {
+		t.Fatal("expected error on unsupported ValueType")
+	}
+
+	// Facade error (empty SpaceID)
+	_, err = port.CreateTracker(ctx, "user1", convo4trackus.CreateTrackerRequest{
+		SpaceID:   "",
+		ValueType: convo4trackus.ValueTypeInt,
+	})
+	if err == nil {
+		t.Fatal("expected error on empty SpaceID")
+	}
+}
+
+func TestPort_ResolverErrors(t *testing.T) {
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+	const spaceID coretypes.SpaceID = "space_resolve_err"
+	seedSpaceUsers(t, ctx, db, spaceID, "user1", resolverErrorUserID, resolverFailOnSecondCallUserID)
+
+	port := botapi.NewPort()
+
+	// 1. AddEntry with invalid date
+	_, err := port.AddEntry(ctx, "user1", convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Date:      "invalid-date",
+	})
+	if err == nil {
+		t.Fatal("expected error on invalid date in AddEntry")
+	}
+
+	// 2. Add an entry first to create the standard tracker PushUps
+	_, err = port.AddEntry(ctx, "user1", convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(5),
+	})
+	if err != nil {
+		t.Fatalf("unexpected error setting up tracker: %v", err)
+	}
+
+	// 3. GetTracker fails at ResolveCallerContactID because tracker exists but userID produces resolver error
+	_, err = port.GetTracker(ctx, resolverErrorUserID, string(spaceID), const4trackus.PushUpsTrackerID)
+	if err == nil {
+		t.Fatal("expected error when ResolveCallerContactID fails in GetTracker")
+	}
+
+	// 4. AddEntry fails at ResolveCallerContactID after AddTrackerPoint succeeds
+	failSecondResolveCalls = 0
+	_, err = port.AddEntry(ctx, resolverFailOnSecondCallUserID, convo4trackus.AddEntryRequest{
+		SpaceID:   string(spaceID),
+		TrackerID: const4trackus.PushUpsTrackerID,
+		Value:     convo4trackus.IntValue(10),
+	})
+	if err == nil {
+		t.Fatal("expected error when ResolveCallerContactID fails on second call in AddEntry")
+	}
+}
+

@@ -71,16 +71,18 @@ func (Port) CreateTracker(ctx context.Context, userID string, request convo4trac
 	}, nil
 }
 
+var randomID = random.ID
+
 // newTrackerID generates a tracker ID guaranteed not to collide with the
 // '_'-prefixed standard-ID namespace.
 func newTrackerID() string {
-	id := random.ID(trackerIDLength)
+	id := randomID(trackerIDLength)
 	// random.ID draws only from [a-zA-Z0-9] (github.com/strongo/random), so this
 	// loop never actually runs; it exists so a future change to that charset
 	// can't silently reopen the standard-ID collision this function guards
 	// against.
 	for len(id) > 0 && id[0] == const4trackus.StandardIdPrefix {
-		id = random.ID(trackerIDLength)
+		id = randomID(trackerIDLength)
 	}
 	return id
 }

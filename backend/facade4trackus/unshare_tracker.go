@@ -57,7 +57,7 @@ func unshareTrackerTx(
 		}
 	}
 	if targetTracker.Record.Exists() {
-		loadedTargetTrackerErr := targetTracker.Data.Validate()
+		loadedTargetTrackerErr := validateTrackerDbo(targetTracker.Data)
 		if loadedTargetTrackerErr != nil {
 			logus.Warningf(ctx, "loaded target tracker is not valid: %s", loadedTargetTrackerErr)
 		}
@@ -65,7 +65,7 @@ func unshareTrackerTx(
 		entityRefWithSourceSpaceID := string(request.EntityRef.AddSpaceID(request.SourceSpaceID))
 		if _, hasEntries := targetTracker.Data.Entries[entityRefWithSourceSpaceID]; hasEntries {
 			delete(targetTracker.Data.Entries, entityRefWithSourceSpaceID)
-			if err = targetTracker.Data.Validate(); err != nil {
+			if err = validateTrackerDbo(targetTracker.Data); err != nil {
 				err = fmt.Errorf("target tracker is not valid after removing unshared entries from space ID=%s: %w", request.SourceSpaceID, err)
 				if loadedTargetTrackerErr == nil {
 					return

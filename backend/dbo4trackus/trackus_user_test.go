@@ -27,7 +27,6 @@ func TestNewTrackusUserKey(t *testing.T) {
 			args: args{userID: "user1"},
 			want: record.NewKeyWithParentAndID(record.NewKeyWithID("users", "user1"), "ext", const4trackus.ExtensionID),
 		},
-		// Note: Empty userID is not supported by dbo4userus.NewUserKey as it panics with "userID is empty value"
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -40,6 +39,15 @@ func TestNewTrackusUserKey(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("empty_user_id_panics", func(t *testing.T) {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Errorf("NewTrackusUserKey(\"\") did not panic")
+			}
+		}()
+		NewTrackusUserKey("")
+	})
 }
 
 func TestNewTrackusUserEntry(t *testing.T) {

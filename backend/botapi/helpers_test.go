@@ -10,6 +10,7 @@ import (
 	"github.com/strongo/validation"
 
 	"github.com/sneat-co/sneat-ext-contracts/trackus/convo4trackus"
+	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/trackus/backend/const4trackus"
 	"github.com/sneat-co/trackus/backend/dbo4trackus"
 )
@@ -163,3 +164,61 @@ func TestIsTrackerNotFoundCoversBothPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestNewTrackerID_StandardPrefixRetry(t *testing.T) {
+	orig := randomID
+	defer func() { randomID = orig }()
+	calls := 0
+	randomID = func(length int) string {
+		calls++
+		if calls == 1 {
+			return string(const4trackus.StandardIdPrefix) + "abcd"
+		}
+		return "clean"
+	}
+	got := newTrackerID()
+	if got != "clean" {
+		t.Fatalf("expected 'clean', got %q", got)
+	}
+	if calls != 2 {
+		t.Fatalf("expected 2 calls, got %d", calls)
+	}
+}
+
+func TestSumContactEntries(t *testing.T) {
+	if got := sumContactEntries(nil, ""); got != 0 {
+		t.Errorf("sumContactEntries with empty contactID = %v, want 0", got)
+	}
+
+	entityRef := string(coretypes.NewEntityRef(string(dbo4trackus.TrackByContact), "c1"))
+	entries := map[string]map[string]dbo4trackus.TrackerPointBrief{
+		entityRef: {
+			"p1": {FloatValue: 1.5},
+			"p2": {IntValue: 3},
+		},
+	}
+	if got := sumContactEntries(entries, "c1"); got != 4.5 {
+		t.Errorf("sumContactEntries = %v, want 4.5", got)
+	}
+}
+
+func TestCallerEntries(t *testing.T) {
+	if got := callerEntries(nil, dbo4trackus.ValueTypeInt, ""); got != nil {
+		t.Errorf("callerEntries with empty contactID = %v, want nil", got)
+	}
+
+	data := &dbo4trackus.TrackerDbo{}
+	data.Entries = make(map[string]map[string]dbo4trackus.TrackerPointBrief)
+	entityRef := string(coretypes.NewEntityRef(string(dbo4trackus.TrackByContact), "c1"))
+	data.Entries[entityRef] = make(map[string]dbo4trackus.TrackerPointBrief)
+	for i := 0; i < 25; i++ {
+		data.Entries[entityRef][fmt.Sprintf("%d", 1750000000000+i)] = dbo4trackus.TrackerPointBrief{
+			FloatValue: float64(i),
+		}
+	}
+	entries := callerEntries(data, dbo4trackus.ValueTypeFloat, "c1")
+	if len(entries) != maxRecentEntries {
+		t.Errorf("len(callerEntries) = %d, want %d", len(entries), maxRecentEntries)
+	}
+}
+
