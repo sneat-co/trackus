@@ -3,15 +3,16 @@
   "name": "moodometer",
   "compatibility_date": "2026-06-23",
   "workers_dev": true,
-  // Landing-only worker: static Astro site + a tiny POST /waitlist API.
-  // run_worker_first keeps the Worker authoritative so /waitlist is handled
-  // in code before the asset layer (see worker.js).
+  // Static Astro landing served as free static assets. Only /waitlist runs
+  // Worker code (KV write, see worker.js); every other path - including
+  // navigation misses - is answered by the asset layer without invoking the
+  // Worker (Workers Free plan bills only Worker invocations).
   "main": "worker.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true,
-    "not_found_handling": "none"
+    "run_worker_first": ["/waitlist"],
+    "not_found_handling": "404-page"
   },
   // Waitlist signups: {email, ts, source} keyed by waitlist:<email>.
   // Created 2026-07-09 as `moodometer_waitlist`.
