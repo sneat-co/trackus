@@ -21,7 +21,7 @@ async function get(path, redirect = 'follow') {
 }
 
 const isLanding = (b) => /AnyMeter/.test(b) && /Measure anything that matters/.test(b);
-const isAppShell = (b) => /<trackus-root>/.test(b);
+const isAppShell = (b) => /<trackus-root/.test(b);
 
 console.log(`Smoke: ${base}`);
 
