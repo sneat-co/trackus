@@ -2,7 +2,10 @@
 //
 //   POST /waitlist  -> validate an email, store {email, ts, source} in KV,
 //                      return a small JSON body for the inline thank-you state.
-//   everything else -> the static Astro landing (env.ASSETS).
+//   everything else -> served by the asset layer directly; wrangler.jsonc sets
+//                      run_worker_first: ["/waitlist"], so the Worker is not
+//                      invoked for other paths. The ASSETS fallback below is
+//                      only a safety net.
 //
 // Unlike the AnyMeter worker in ../landings, there is no root-mounted app yet:
 // this is a landing + waitlist probe. When the Moodometer app ships, fold it in
