@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   IonBackButton,
   IonButtons,
@@ -31,9 +31,18 @@ class StubTrackerComponent {
 }
 
 describe('TrackerPageComponent', () => {
+  let fixture: ReturnType<typeof TestBed.createComponent<TrackerPageComponent>> | undefined;
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    fixture?.destroy();
+    TestBed.resetTestingModule();
+  });
+
   // Regression test for the `$defaultBackUrl + '/trackers'` signal-concat bug
   // (see new-tracker-page.component.spec.ts for the full explanation).
   it('renders a real back-button URL, not the stringified signal function', () => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       imports: [TrackerPageComponent],
       providers: [...spacePageTestProviders()],
@@ -55,7 +64,7 @@ describe('TrackerPageComponent', () => {
       },
     });
 
-    const fixture = TestBed.createComponent(TrackerPageComponent);
+    fixture = TestBed.createComponent(TrackerPageComponent);
     // ngOnInit (triggered by the first detectChanges) subscribes to the route
     // and resets $spaceRef from the (empty, in this test) route state — so the
     // manual space must be set only after that first tick, then re-rendered.
