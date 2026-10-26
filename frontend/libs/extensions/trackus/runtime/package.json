@@ -22,7 +22,7 @@
     "firebase": "*",
     "@sneat/extension-trackus-contract": "0.1.2",
     "vitest": "^4.0.9",
-    "@firebase/firestore": "4.17.1"
+    "@firebase/firestore": "4.19.0"
   },
   "sideEffects": false
 }
