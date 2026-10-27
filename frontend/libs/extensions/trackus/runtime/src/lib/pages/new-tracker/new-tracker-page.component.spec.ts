@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ErrorLogger } from '@sneat/core';
 import { SpaceNavService, SpaceServiceModule } from '@sneat/space-services';
 import { TRACKUS_API_SERVICE } from '@sneat/extension-trackus-contract';
@@ -7,7 +7,16 @@ import { spacePageTestProviders } from '../../../testing/test-providers';
 import { NewTrackerPageComponent } from './new-tracker-page.component';
 
 describe('NewTrackerPageComponent', () => {
+  let fixture: ReturnType<typeof TestBed.createComponent<NewTrackerPageComponent>> | undefined;
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    fixture?.destroy();
+    TestBed.resetTestingModule();
+  });
+
   it('declares the SpaceService provider module required at route activation', () => {
+    vi.useFakeTimers();
     const dependencies = (
       NewTrackerPageComponent as unknown as {
         ɵcmp: { dependencies: unknown[] };
@@ -23,6 +32,7 @@ describe('NewTrackerPageComponent', () => {
   // allows `Signal<string> + string` (functions coerce via toString), so
   // strictTemplates never caught it — only a rendered assertion does.
   it('renders a real back-button URL, not the stringified signal function', () => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       imports: [NewTrackerPageComponent],
       providers: [
@@ -33,7 +43,7 @@ describe('NewTrackerPageComponent', () => {
       ],
     });
 
-    const fixture = TestBed.createComponent(NewTrackerPageComponent);
+    fixture = TestBed.createComponent(NewTrackerPageComponent);
     // ngOnInit (triggered by the first detectChanges) subscribes to the route
     // and resets $spaceRef from the (empty, in this test) route state — so the
     // manual space must be set only after that first tick, then re-rendered.
