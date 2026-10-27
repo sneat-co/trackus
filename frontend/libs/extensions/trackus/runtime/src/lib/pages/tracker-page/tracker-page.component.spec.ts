@@ -34,9 +34,14 @@ describe('TrackerPageComponent', () => {
   let fixture: ReturnType<typeof TestBed.createComponent<TrackerPageComponent>> | undefined;
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
-    fixture?.destroy();
-    TestBed.resetTestingModule();
+    try {
+      vi.runOnlyPendingTimers();
+      fixture?.destroy();
+      TestBed.resetTestingModule();
+    } finally {
+      vi.useRealTimers();
+      fixture = undefined;
+    }
   });
 
   // Regression test for the `$defaultBackUrl + '/trackers'` signal-concat bug

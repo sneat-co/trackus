@@ -10,9 +10,14 @@ describe('NewTrackerPageComponent', () => {
   let fixture: ReturnType<typeof TestBed.createComponent<NewTrackerPageComponent>> | undefined;
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
-    fixture?.destroy();
-    TestBed.resetTestingModule();
+    try {
+      vi.runOnlyPendingTimers();
+      fixture?.destroy();
+      TestBed.resetTestingModule();
+    } finally {
+      vi.useRealTimers();
+      fixture = undefined;
+    }
   });
 
   it('declares the SpaceService provider module required at route activation', () => {
