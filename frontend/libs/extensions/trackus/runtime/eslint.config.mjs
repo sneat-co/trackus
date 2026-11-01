@@ -11,7 +11,12 @@ export default [
       '@nx/dependency-checks': [
         'error',
         {
-          ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}'],
+          ignoredFiles: [
+            '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
+            // Test bootstrap is excluded from tsconfig.lib and its app
+            // dependency is declared as development-only, never a runtime peer.
+            '{projectRoot}/src/testing/test-providers.ts',
+          ],
         },
       ],
     },
@@ -38,6 +43,24 @@ export default [
           style: 'kebab-case',
         },
       ],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts', '**/src/testing/test-providers.ts'],
+    rules: {
+      // Keep the dev-only app bootstrap unreachable from production code,
+      // including re-exports and literal dynamic imports.
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/testing/test-providers', '**/testing/test-providers.ts'],
+          message: 'Production code must not import the test-only bootstrap.',
+        }],
+      }],
+      'no-restricted-syntax': ['error', {
+        selector: 'ImportExpression[source.value=/test-providers/]',
+        message: 'Production code must not import the test-only bootstrap.',
+      }],
     },
   },
   {

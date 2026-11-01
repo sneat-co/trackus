@@ -128,7 +128,7 @@ export class NewTrackerFormComponent {
       description2: '(e.g., mileage, odometer readings, etc.)',
     },
     {
-      id: 'Summable',
+      id: 'summable',
       title: 'Summable value',
       description1: 'Records values that can be summed over time',
       description2: '(e.g., distance, expenses, etc.)',

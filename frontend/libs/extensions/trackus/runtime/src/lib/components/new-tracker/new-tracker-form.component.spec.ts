@@ -11,6 +11,8 @@ import { NewTrackerFormComponent } from './new-tracker-form.component';
 type TestableComponent = {
   titleFormControl: { setValue(v: string): void };
   onValueTypeChange(value: string): void;
+  onNumberTypeChange(value: string): void;
+  numberTypes: readonly { id: string }[];
   submit(): void;
 };
 
@@ -28,7 +30,10 @@ describe('NewTrackerFormComponent', () => {
       imports: [NewTrackerFormComponent],
       providers: [
         { provide: TRACKUS_API_SERVICE, useValue: { createTracker } },
-        { provide: SpaceNavService, useValue: { navigateForwardToSpacePage: navigate } },
+        {
+          provide: SpaceNavService,
+          useValue: { navigateForwardToSpacePage: navigate },
+        },
         { provide: ErrorLogger, useValue: { logError, logErrorHandler } },
       ],
     });
@@ -54,6 +59,19 @@ describe('NewTrackerFormComponent', () => {
     expect(navigate.mock.calls[0][0]).toBe(space);
     expect(navigate.mock.calls[0][1]).toBe('trackers/trk1');
     expect(navigate.mock.calls[0][2]).toMatchObject({ replaceUrl: true });
+  });
+
+  it('submits the canonical lowercase summable UI option', () => {
+    const createTracker = vi.fn().mockReturnValue(of({ trackerID: 'trk1' }));
+    const { component } = setup(createTracker);
+    const option = component.numberTypes.find((item) => item.id === 'summable');
+    expect(option).toBeDefined();
+    if (!option) throw new Error('Missing summable option');
+    component.onNumberTypeChange(option.id);
+    component.submit();
+    expect(createTracker.mock.calls[0][0]).toMatchObject({
+      numberKind: 'summable',
+    });
   });
 
   it('logs the error and does not navigate when create fails', () => {
