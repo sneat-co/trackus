@@ -10,6 +10,18 @@ on:
         default: runtime
         options:
           - runtime
+      source_ref:
+        description: Full SHA of current main with successful stock CI
+        required: true
+        type: string
+      expected_version:
+        description: Exact stable runtime version to publish
+        required: true
+        type: string
+      expected_contract_version:
+        description: Exact published contract version pinned by the frontend
+        required: true
+        type: string
       dry_run:
         description: Dry run (resolves and prints the publish plan, does not actually publish)
         required: false
@@ -18,16 +30,52 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-frontend-${{ inputs.package }}
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.verify.outputs.source }}
+      version: ${{ steps.verify.outputs.version }}
+      contract_version: ${{ steps.verify.outputs.contract_version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact checked release source and package contract
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_ref }}
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          EXPECTED_CONTRACT_VERSION: ${{ inputs.expected_contract_version }}
+          RELEASE_PACKAGE: ${{ inputs.package }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: node tools/release-frontend/preflight.mjs verify-source
+
   publish:
+    needs: preflight
     uses: sneat-co/cicd/.github/workflows/npm-publish.yml@main
     with:
+      ref: ${{ needs.preflight.outputs.source }}
       working-directory: frontend
-      build-command: pnpm nx build ext-trackus-${{ inputs.package }}
-      publish-command: pnpm nx release publish --projects=ext-trackus-${{ inputs.package }}${{ inputs.dry_run && ' --dry-run' || '' }}
+      build-command: |
+        pnpm nx build ext-trackus-runtime
+        node ../tools/release-frontend/preflight.mjs verify-built ${{ needs.preflight.outputs.source }} ${{ needs.preflight.outputs.version }} ${{ needs.preflight.outputs.contract_version }}
+      publish-command: pnpm nx release publish --projects=ext-trackus-runtime${{ inputs.dry_run && ' --dry-run' || '' }}
     secrets: inherit
