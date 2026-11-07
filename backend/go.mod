@@ -5,9 +5,9 @@ go 1.27.0
 require (
 	github.com/dal-go/dalgo v0.97.1
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/sneat-core-modules v0.104.7
+	github.com/sneat-co/sneat-core-modules v0.107.0
 	github.com/sneat-co/sneat-ext-contracts/trackus v0.1.4
-	github.com/sneat-co/sneat-go-core v0.72.3
+	github.com/sneat-co/sneat-go-core v0.73.3
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/decimal v0.1.5
 	github.com/strongo/delaying v0.2.10
@@ -20,9 +20,12 @@ require (
 
 require (
 	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
+	github.com/alexsergivan/transliterator v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
 	github.com/crediterra/money v0.4.2 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
+	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.12 // indirect
+	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
 	github.com/sneat-co/sneat-go-core/convospec v0.1.2 // indirect
 	github.com/strongo/analytics v0.2.12 // indirect
 	github.com/strongo/slice v0.3.14 // indirect
