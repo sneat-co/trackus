@@ -18,9 +18,9 @@
     "@sneat/space-models": "^0.27.45",
     "@sneat/space-services": "^0.27.45",
     "@sneat/ui": "^0.27.45",
-    "firebase": "^12.0.0",
+    "firebase": "^12.0.0 || ^13.0.0",
     "@sneat/extension-trackus-contract": "^0.2.0",
-    "vitest": "^4.0.9"
+    "vitest": "^4.0.9 || ^5.0.0"
   },
   "sideEffects": false,
   "devDependencies": {
