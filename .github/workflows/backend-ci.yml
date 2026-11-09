@@ -37,7 +37,7 @@ jobs:
           fi
 
           set +e
-          bot_framework="$(git grep -n -E 'github\.com/bots-go-framework/|github\.com/strongo/(bots-framework|botsfw)' -- 'backend/**/*.go' backend/go.mod 2>&1)"
+          bot_framework="$(git grep -n -E 'github\.com/bots-go-framework/|github\.com/strongo/(bots-framework|botsfw)' -- 'backend/**/*.go' 2>&1)"
           scan_status=$?
           set -e
           if (( scan_status > 1 )); then
@@ -46,7 +46,7 @@ jobs:
           fi
           if (( scan_status == 0 )); then
             echo "$bot_framework"
-            echo "Trackus backend must not depend on bot-framework packages."
+            echo "Trackus backend must not import bot-framework packages (an indirect go.mod entry pulled in via sneat-core-modules is allowed)."
             exit 1
           fi
 
