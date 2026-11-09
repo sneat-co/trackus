@@ -3,7 +3,7 @@ module github.com/sneat-co/trackus/backend
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.97.1
+	github.com/dal-go/dalgo v0.102.1
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-core-modules v0.107.0
 	github.com/sneat-co/sneat-ext-contracts/trackus v0.1.4
@@ -22,6 +22,7 @@ require (
 	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
 	github.com/alexsergivan/transliterator v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
+	github.com/bots-go-framework/bots-fw-store v0.14.2 // indirect
 	github.com/crediterra/money v0.4.2 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.12 // indirect
