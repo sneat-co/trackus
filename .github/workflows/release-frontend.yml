@@ -49,14 +49,14 @@ jobs:
       version: ${{ steps.verify.outputs.version }}
       contract_version: ${{ steps.verify.outputs.contract_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           fetch-depth: 0
           persist-credentials: true
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
       - name: Verify exact checked release source and package contract
         id: verify
         env:

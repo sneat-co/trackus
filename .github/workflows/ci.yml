@@ -16,10 +16,10 @@ jobs:
   release-preflight-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
       - run: node --test tools/release-frontend/preflight.test.mjs
 
   # trackus is a frontend-only extension (no Go backend).
