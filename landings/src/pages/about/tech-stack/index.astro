@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const title = 'How AnyMeter is built — tech stack';
+const description = 'How the AnyMeter tracker app, Trackus extension, and Astro landing work together.';
+const url = 'https://anymeter.app/about/tech-stack/';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'AboutPage', name: title, description, url, inLanguage: 'en' },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://anymeter.app/' },
+      { '@type': 'ListItem', position: 2, name: 'Tech stack', item: url },
+    ] },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} jsonld={jsonld}>
+  <section class="hero"><div class="container">
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / Tech stack</nav>
+    <h1>What powers AnyMeter</h1>
+    <p class="lede">A tech stack is the languages, libraries and services used to build a product. AnyMeter pairs a focused tracker app with the shared Trackus engine, so recording a reading and seeing its history stay part of the same experience.</p>
+  </div></section>
+  <section class="container stack-content">
+    <h2>The app</h2>
+    <p>The signed-in experience is built with Angular and Ionic. It mounts the Trackus extension for trackers and readings, while the Sneat platform's shared space and account components supply the surrounding navigation and identity flow.</p>
+    <h2>The data layer</h2>
+    <p>Trackus uses a Go backend and Firebase Firestore to store tracker data. Its API separates the reading you log from the screens that display it, allowing the same tracker model to serve the AnyMeter app and other Sneat platform surfaces.</p>
+    <h2>This website</h2>
+    <p>Astro builds the public pages as static HTML. A Cloudflare Worker serves those pages and the root-mounted Angular app from one origin, so someone can learn what AnyMeter does before signing in.</p>
+    <h2>Related projects</h2>
+    <p><a href="https://github.com/sneat-co/trackus">Trackus source</a> contains the app, extension and landing. The <a href="https://sneat.co/">Sneat platform</a> provides the shared services that AnyMeter uses.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero nav { margin-bottom: 1.5rem; font-size: .9rem; }
+  .stack-content { max-width: 52rem; padding-block: 3rem 5rem; }
+  .stack-content h2 { margin-top: 2.2rem; }
+  .stack-content p { max-width: 68ch; line-height: 1.7; }
+</style>

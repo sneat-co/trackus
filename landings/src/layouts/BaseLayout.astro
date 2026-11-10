@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   /** Path-relative OG image, e.g. "/og.png" */
   image?: string;
+  jsonld?: Record<string, unknown>;
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   description =
     "AnyMeter lets you create a tracker for anything you want to measure over time — weight, blood pressure, mood, sleep, fuel, electricity, coffee — log it in seconds and watch the trend. One flexible app instead of a hundred single-purpose trackers. Mobile-first. Privacy-first. Part of the Sneat ecosystem.",
   image = "/og.png",
+  jsonld,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -56,6 +58,7 @@ const siteName = "AnyMeter";
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    {jsonld && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
       <GoogleAnalytics id="G-TKX3LP52KY" privacyHref="/privacy/" />
   </head>
   <body>
