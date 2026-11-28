@@ -3,11 +3,11 @@ module github.com/sneat-co/trackus/backend
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.102.1
+	github.com/dal-go/dalgo v0.102.2
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/sneat-core-modules v0.107.0
-	github.com/sneat-co/sneat-ext-contracts/trackus v0.1.4
-	github.com/sneat-co/sneat-go-core v0.73.3
+	github.com/sneat-co/sneat-core-modules v0.120.6
+	github.com/sneat-co/sneat-ext-contracts/trackus v0.2.0
+	github.com/sneat-co/sneat-go-core v0.79.1
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/decimal v0.1.5
 	github.com/strongo/delaying v0.2.10
@@ -25,7 +25,7 @@ require (
 	github.com/bots-go-framework/bots-fw-store v0.14.2 // indirect
 	github.com/crediterra/money v0.4.2 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
-	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.12 // indirect
+	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261102200843-5369c566c639 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
 	github.com/sneat-co/sneat-go-core/convospec v0.1.2 // indirect
 	github.com/strongo/analytics v0.2.12 // indirect
