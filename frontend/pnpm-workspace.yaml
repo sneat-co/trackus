@@ -31,13 +31,13 @@ overrides:
   'undici@7': ^8.0.0
   'undici@8': ^8.11.2
   '@angular/platform-browser-dynamic': 22.2.5
-  '@sneat/api-firebase-auth': 0.27.51
-  '@sneat/api-public': 0.27.51
-  '@sneat/app-auth': 0.27.51
-  '@sneat/app-ionic': 0.27.51
-  '@sneat/app-public': 0.27.51
-  '@sneat/core-public': 0.27.51
+  '@sneat/api-firebase-auth': 0.27.53
+  '@sneat/api-public': 0.27.53
+  '@sneat/app-auth': 0.27.53
+  '@sneat/app-ionic': 0.27.53
+  '@sneat/app-public': 0.27.53
+  '@sneat/core-public': 0.27.53
   '@sneat/extension-calendarius-internal': 0.27.2
   '@sneat/extension-calendarius-shared': 0.27.2
-  '@sneat/space-nav-ionic': 0.27.51
-  '@sneat/space-nav-router': 0.27.51
+  '@sneat/space-nav-ionic': 0.27.53
+  '@sneat/space-nav-router': 0.27.53
