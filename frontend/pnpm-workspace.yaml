@@ -30,7 +30,7 @@ overrides:
   'js-yaml@4': ^5.0.0
   'undici@7': ^8.0.0
   'undici@8': ^8.11.2
-  '@angular/platform-browser-dynamic': 22.2.5
+  '@angular/platform-browser-dynamic': 22.3.0
   '@sneat/api-firebase-auth': 0.27.53
   '@sneat/api-public': 0.27.53
   '@sneat/app-auth': 0.27.53
