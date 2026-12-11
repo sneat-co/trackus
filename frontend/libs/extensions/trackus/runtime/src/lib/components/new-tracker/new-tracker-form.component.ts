@@ -64,8 +64,12 @@ export class NewTrackerFormComponent {
   });
   protected readonly $numberKind = signal<NumberKind | ''>('');
 
+  // One create request at a time: a double tap must not create two trackers.
+  protected readonly $isSubmitting = signal(false);
+
   protected readonly $submitDisabled = computed<boolean>(() => {
     return (
+      this.$isSubmitting() ||
       !this.$valueType() ||
       !this.$categoryState() ||
       (this.$askNumberKind() && !this.$numberKind())
@@ -170,7 +174,7 @@ export class NewTrackerFormComponent {
   };
 
   protected submit(): void {
-    if (!this.form.valid) {
+    if (!this.form.valid || this.$isSubmitting()) {
       return;
     }
 
@@ -186,6 +190,7 @@ export class NewTrackerFormComponent {
       valueType,
       numberKind: this.$numberKind() || undefined,
     };
+    this.$isSubmitting.set(true);
     this.trackusApiService.createTracker(request).subscribe({
       next: (resp) => {
         this.spaceNavService
@@ -201,6 +206,7 @@ export class NewTrackerFormComponent {
           );
       },
       error: (err) => {
+        this.$isSubmitting.set(false);
         this.errorLogger.logError(err, 'Failed to create tracker');
       },
     });
