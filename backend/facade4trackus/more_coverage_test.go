@@ -205,7 +205,6 @@ func TestCreateTrackerTx_ModuleValidateFails(t *testing.T) {
 	}
 }
 
-
 func TestReadMoodPulse_EdgeCases(t *testing.T) {
 	ctx := context.Background()
 	userCtx := newTestUserCtx(ctx, "user1")
@@ -746,7 +745,7 @@ func TestAddTrackerEntryTx_StandardTrackerMaterialiseError(t *testing.T) {
 	params := buildTrackerWorkerParams("s1", const4trackus.TestIntTrackerID, &dbo4trackus.TrackusSpaceDbo{}, true, trackerDbo, false)
 	req := AddEntryRequest{
 		TrackerRequest: dto4trackus.TrackerRequest{
-			TrackerID: const4trackus.TestIntTrackerID,
+			TrackerID:    const4trackus.TestIntTrackerID,
 			SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: "s1"},
 		},
 		TrackerPointBrief: dbo4trackus.TrackerPointBrief{IntValue: 42},
@@ -771,7 +770,7 @@ func TestAddTrackerEntryTx_ContactIDByUserError(t *testing.T) {
 
 	req := AddEntryRequest{
 		TrackerRequest: dto4trackus.TrackerRequest{
-			TrackerID: "t1",
+			TrackerID:    "t1",
 			SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: "s1"},
 		},
 		TrackByKind:       dbo4trackus.TrackByContact,
@@ -783,4 +782,3 @@ func TestAddTrackerEntryTx_ContactIDByUserError(t *testing.T) {
 		t.Fatal("expected error when contactIDByUser fails in addTrackerPointTx")
 	}
 }
-
