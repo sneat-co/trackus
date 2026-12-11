@@ -89,7 +89,10 @@ describe('NewTrackerFormComponent', () => {
 
   it('sends one create while a request is in flight, and re-enables on error', () => {
     const response = new Subject<{ trackerID: string }>();
-    const createTracker = vi.fn().mockReturnValue(response);
+    const createTracker = vi
+      .fn()
+      .mockReturnValueOnce(response)
+      .mockReturnValueOnce(new Subject<{ trackerID: string }>());
     const { component, navigate } = setup(createTracker);
     component.onNumberTypeChange('summable');
     expect(component.$submitDisabled()).toBe(false);
@@ -104,5 +107,7 @@ describe('NewTrackerFormComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
     component.submit();
     expect(createTracker).toHaveBeenCalledTimes(2);
+    // The retry is in flight again: still one request at a time.
+    expect(component.$submitDisabled()).toBe(true);
   });
 });

@@ -31,7 +31,9 @@ class StubTrackerComponent {
 }
 
 describe('TrackerPageComponent', () => {
-  let fixture: ReturnType<typeof TestBed.createComponent<TrackerPageComponent>> | undefined;
+  let fixture:
+    | ReturnType<typeof TestBed.createComponent<TrackerPageComponent>>
+    | undefined;
 
   afterEach(() => {
     try {

@@ -11,13 +11,14 @@
       type="number"
       [disabled]="$isSubmitting()"
       label="{{ $tracker()?.brief?.emoji }} {{ $tracker()?.brief?.title }}"
+      (ionInput)="onValueInput($event)"
       (keyup.enter)="addTrackerRecord()"
     />
     <ion-buttons slot="end">
       <ion-button
         fill="solid"
         color="primary"
-        [disabled]="$isSubmitting() || numberInput.value === ''"
+        [disabled]="$isSubmitting() || $value() === ''"
         (click)="addTrackerRecord()"
       >
         <ion-icon name="add-outline" slot="start" />
