@@ -12,6 +12,7 @@ type TestableComponent = {
   titleFormControl: { setValue(v: string): void };
   onValueTypeChange(value: string): void;
   onNumberTypeChange(value: string): void;
+  onTrackByChange(trackBy: string, event: CustomEvent): void;
   numberTypes: readonly { id: string }[];
   submit(): void;
   $submitDisabled(): boolean;
@@ -73,6 +74,29 @@ describe('NewTrackerFormComponent', () => {
     expect(createTracker.mock.calls[0][0]).toMatchObject({
       numberKind: 'summable',
     });
+  });
+
+  it('tracks by contact unless changed: the tracker page records for my contact', () => {
+    const createTracker = vi.fn().mockReturnValue(of({ trackerID: 'trk1' }));
+    const { component } = setup(createTracker);
+    component.submit();
+    expect(createTracker.mock.calls[0][0]).toMatchObject({
+      trackBy: ['contact'],
+    });
+  });
+
+  it('cannot create a tracker that tracks by nothing (the API refuses it)', () => {
+    const createTracker = vi.fn().mockReturnValue(of({ trackerID: 'trk1' }));
+    const { component } = setup(createTracker);
+    component.onNumberTypeChange('summable');
+    expect(component.$submitDisabled()).toBe(false);
+    const unticked = { target: { checked: false } } as unknown as CustomEvent;
+    component.onTrackByChange('contact', unticked);
+    expect(component.$submitDisabled()).toBe(true);
+    component.onTrackByChange('asset', {
+      target: { checked: true },
+    } as unknown as CustomEvent);
+    expect(component.$submitDisabled()).toBe(false);
   });
 
   it('logs the error and does not navigate when create fails', () => {

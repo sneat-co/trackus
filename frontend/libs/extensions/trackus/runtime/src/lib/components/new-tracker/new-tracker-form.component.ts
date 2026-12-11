@@ -74,7 +74,8 @@ export class NewTrackerFormComponent {
       this.$isSubmitting() ||
       !this.$valueType() ||
       !this.$categoryState() ||
-      (this.$askNumberKind() && !this.$numberKind())
+      (this.$askNumberKind() && !this.$numberKind()) ||
+      !this.$trackBy().length
     );
   });
 
@@ -84,7 +85,11 @@ export class NewTrackerFormComponent {
     );
   });
 
-  protected readonly $trackBy = signal<TrackBy[]>([]);
+  // Starts as Contact: the tracker page records entries for the member's own
+  // contact ("Record for: myself"), and the backend refuses an entry whose
+  // kind is not one of the tracker's trackBy. An empty trackBy is refused at
+  // create (400), so a tracker always tracks by at least one kind.
+  protected readonly $trackBy = signal<TrackBy[]>(['contact']);
 
   protected readonly titleFormControl = new FormControl(
     '',
@@ -170,7 +175,9 @@ export class NewTrackerFormComponent {
     const checked = (event.target as HTMLInputElement).checked;
     const trackByState = this.$trackBy();
     if (checked) {
-      this.$trackBy.set([...trackByState, trackBy]);
+      if (!trackByState.includes(trackBy)) {
+        this.$trackBy.set([...trackByState, trackBy]);
+      }
     } else {
       this.$trackBy.set(trackByState.filter((v) => v !== trackBy));
     }
