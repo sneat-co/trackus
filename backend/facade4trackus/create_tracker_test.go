@@ -73,6 +73,22 @@ func TestCreateTrackerTx(t *testing.T) {
 		}
 	})
 
+	t.Run("new_tracker_is_active_and_valid", func(t *testing.T) {
+		// trackus#131: the real Insert validates the record, and a tracker
+		// without a status failed with "missing required field".
+		params := buildTrackusSpaceWorkerParams(spaceID, &dbo4trackus.TrackusSpaceDbo{}, false)
+		result, err := createTrackerTx(userCtx, validReq, fixedIDInsertTx{id: "newtracker3"}, params)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := result.Tracker.Data.Status; got != dbo4trackus.TrackerStatusActive {
+			t.Errorf("expected status %q, got %q", dbo4trackus.TrackerStatusActive, got)
+		}
+		if err := result.Tracker.Data.Validate(); err != nil {
+			t.Errorf("created tracker is not valid: %v", err)
+		}
+	})
+
 	t.Run("duplicate_tracker_id_returns_error", func(t *testing.T) {
 		const fixedID = "fixedtracker"
 		spaceModuleDbo := &dbo4trackus.TrackusSpaceDbo{

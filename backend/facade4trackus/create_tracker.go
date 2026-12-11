@@ -68,6 +68,8 @@ func createTrackerTx(
 	result.Tracker = dal4trackus.NewTrackerEntry(request.SpaceID, "")
 	result.Tracker.Data.TrackerBase = request.TrackerBase
 	result.Tracker.Data.WithTrackerEntryBriefs = request.WithTrackerEntryBriefs
+	// Required by TrackerDbo.Validate(), as addTrackerTx sets it (trackus#131).
+	result.Tracker.Data.Status = dbo4trackus.TrackerStatusActive
 
 	if err = tx.Insert(ctx, result.Tracker.Record); err != nil {
 		return
