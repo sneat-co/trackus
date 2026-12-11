@@ -51,6 +51,7 @@ export class TrackerPageComponent extends SpacePageBaseComponent {
     super();
     this.route.paramMap
       .pipe(
+        this.takeUntilDestroyed(),
         map((p) => p.get('trackerID')),
         distinctUntilChanged(),
       )

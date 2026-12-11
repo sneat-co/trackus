@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import { SpaceNavService } from '@sneat/space-services';
@@ -14,6 +14,7 @@ type TestableComponent = {
   onNumberTypeChange(value: string): void;
   numberTypes: readonly { id: string }[];
   submit(): void;
+  $submitDisabled(): boolean;
 };
 
 describe('NewTrackerFormComponent', () => {
@@ -84,5 +85,29 @@ describe('NewTrackerFormComponent', () => {
 
     expect(logError).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('sends one create while a request is in flight, and re-enables on error', () => {
+    const response = new Subject<{ trackerID: string }>();
+    const createTracker = vi
+      .fn()
+      .mockReturnValueOnce(response)
+      .mockReturnValueOnce(new Subject<{ trackerID: string }>());
+    const { component, navigate } = setup(createTracker);
+    component.onNumberTypeChange('summable');
+    expect(component.$submitDisabled()).toBe(false);
+
+    component.submit();
+    expect(component.$submitDisabled()).toBe(true);
+    component.submit(); // a double tap
+    expect(createTracker).toHaveBeenCalledOnce();
+
+    response.error(new Error('boom'));
+    expect(component.$submitDisabled()).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
+    component.submit();
+    expect(createTracker).toHaveBeenCalledTimes(2);
+    // The retry is in flight again: still one request at a time.
+    expect(component.$submitDisabled()).toBe(true);
   });
 });

@@ -46,11 +46,13 @@ export class NewTrackerPageComponent extends SpaceBaseComponent {
 
   constructor() {
     super();
-    this.route.queryParamMap.subscribe((paramMap) => {
-      const category = paramMap.get('category');
-      if (category) {
-        this.$category.set(category);
-      }
-    });
+    this.route.queryParamMap
+      .pipe(this.takeUntilDestroyed())
+      .subscribe((paramMap) => {
+        const category = paramMap.get('category');
+        if (category) {
+          this.$category.set(category);
+        }
+      });
   }
 }

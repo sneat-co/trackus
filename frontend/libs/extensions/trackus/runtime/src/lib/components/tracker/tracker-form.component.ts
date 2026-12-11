@@ -60,6 +60,17 @@ export class TrackerFormComponent
 
   protected readonly $isSubmitting = signal<boolean>(false);
 
+  // The typed value, as a signal: the template reads it to enable "Add
+  // entry", which a plain read of the input's value would never re-render
+  // under zoneless OnPush change detection.
+  protected readonly $value = signal<string>('');
+
+  protected onValueInput(event: Event): void {
+    const value = (event as CustomEvent<{ value?: string | null }>).detail
+      ?.value;
+    this.$value.set(value ?? '');
+  }
+
   private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
 
   public constructor() {
@@ -84,10 +95,13 @@ export class TrackerFormComponent
   }
 
   protected addTrackerRecord(): void {
+    if (this.$isSubmitting()) {
+      return; // one request at a time: Enter pressed twice adds one entry
+    }
     const tracker = this.$tracker();
     const numberInput = this.numberInput();
-    let value: unknown = numberInput?.value;
-    if (!tracker || value === undefined || value === '') {
+    let value: unknown = this.$value();
+    if (!tracker || value === '') {
       return;
     }
     if (
@@ -104,18 +118,22 @@ export class TrackerFormComponent
       i: Number(value),
     };
     this.$isSubmitting.set(true);
-    this.trackusApiService.addTrackerPoint(request).subscribe({
-      next: () => {
-        this.$isSubmitting.set(false);
-        if (numberInput) {
-          numberInput.value = '';
-          this.setFocusToInput(numberInput);
-        }
-      },
-      error: (err) => {
-        this.$isSubmitting.set(false);
-        this.errorLogger.logError(err, 'Failed to add tracker record');
-      },
-    });
+    this.trackusApiService
+      .addTrackerPoint(request)
+      .pipe(this.takeUntilDestroyed())
+      .subscribe({
+        next: () => {
+          this.$isSubmitting.set(false);
+          this.$value.set('');
+          if (numberInput) {
+            numberInput.value = '';
+            this.setFocusToInput(numberInput);
+          }
+        },
+        error: (err) => {
+          this.$isSubmitting.set(false);
+          this.errorLogger.logError(err, 'Failed to add tracker record');
+        },
+      });
   }
 }

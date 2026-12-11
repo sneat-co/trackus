@@ -5,6 +5,7 @@ import {
   inject,
   input,
   signal,
+  DestroyRef,
 } from '@angular/core';
 import {
   FormControl,
@@ -20,6 +21,7 @@ import {
   IonItemDivider,
   IonLabel,
 } from '@ionic/angular';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ISelectItem, SelectFromListComponent } from '@sneat/ui';
 import { ErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
@@ -64,8 +66,12 @@ export class NewTrackerFormComponent {
   });
   protected readonly $numberKind = signal<NumberKind | ''>('');
 
+  // One create request at a time: a double tap must not create two trackers.
+  protected readonly $isSubmitting = signal(false);
+
   protected readonly $submitDisabled = computed<boolean>(() => {
     return (
+      this.$isSubmitting() ||
       !this.$valueType() ||
       !this.$categoryState() ||
       (this.$askNumberKind() && !this.$numberKind())
@@ -92,6 +98,7 @@ export class NewTrackerFormComponent {
   private readonly errorLogger = inject(ErrorLogger);
   private readonly trackusApiService = inject(TRACKUS_API_SERVICE);
   private readonly spaceNavService = inject(SpaceNavService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly trackByOptions: readonly ISelectItem[] = [
     {
@@ -170,7 +177,7 @@ export class NewTrackerFormComponent {
   };
 
   protected submit(): void {
-    if (!this.form.valid) {
+    if (!this.form.valid || this.$isSubmitting()) {
       return;
     }
 
@@ -186,23 +193,28 @@ export class NewTrackerFormComponent {
       valueType,
       numberKind: this.$numberKind() || undefined,
     };
-    this.trackusApiService.createTracker(request).subscribe({
-      next: (resp) => {
-        this.spaceNavService
-          .navigateForwardToSpacePage(
-            this.space(),
-            'trackers/' + resp.trackerID,
-            { replaceUrl: true },
-          )
-          .catch(
-            this.errorLogger.logErrorHandler(
-              'failed to navigate to new tracker page',
-            ),
-          );
-      },
-      error: (err) => {
-        this.errorLogger.logError(err, 'Failed to create tracker');
-      },
-    });
+    this.$isSubmitting.set(true);
+    this.trackusApiService
+      .createTracker(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (resp) => {
+          this.spaceNavService
+            .navigateForwardToSpacePage(
+              this.space(),
+              'trackers/' + resp.trackerID,
+              { replaceUrl: true },
+            )
+            .catch(
+              this.errorLogger.logErrorHandler(
+                'failed to navigate to new tracker page',
+              ),
+            );
+        },
+        error: (err) => {
+          this.$isSubmitting.set(false);
+          this.errorLogger.logError(err, 'Failed to create tracker');
+        },
+      });
   }
 }

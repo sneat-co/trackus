@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -92,7 +93,18 @@ export class TrackersComponent extends SneatBaseComponent {
       );
     }
     this.$trackers.set(undefined);
-    this.trackersSub = this.trackusSpaceService
+    // Untracked: processTrackusSpace reads $categories; a synchronous first
+    // emission must not make this effect depend on it (a re-subscribe loop).
+    this.trackersSub = untracked(() =>
+      this.subscribeToTrackusSpace(spaceID, retry),
+    );
+  };
+
+  private subscribeToTrackusSpace(
+    spaceID: string,
+    retry: number,
+  ): Subscription {
+    return this.trackusSpaceService
       .watchSpaceModuleRecord(spaceID)
       .pipe(this.takeUntilDestroyed())
       .subscribe({
@@ -104,7 +116,7 @@ export class TrackersComponent extends SneatBaseComponent {
           this.$trackers.set(undefined);
         },
       });
-  };
+  }
 
   protected readonly $trackers = signal<
     undefined | readonly IIdAndBrief<ITrackerBrief>[]
