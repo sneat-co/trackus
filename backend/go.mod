@@ -8,6 +8,7 @@ require (
 	github.com/sneat-co/sneat-core-modules v0.142.28
 	github.com/sneat-co/sneat-ext-contracts/trackus v0.2.0
 	github.com/sneat-co/sneat-go-core v0.91.14
+	github.com/sneat-co/sneat-go-core/convo v0.0.0-20261225105400-0d8eb8a4fdd9
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/decimal v0.2.0
 	github.com/strongo/delaying v0.3.1
@@ -27,7 +28,7 @@ require (
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
-	github.com/sneat-co/sneat-go-core/convospec v0.1.2 // indirect
+	github.com/sneat-co/sneat-go-core/convospec v0.1.3 // indirect
 	github.com/strongo/analytics v0.2.17 // indirect
 	github.com/strongo/slice v0.3.18 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
