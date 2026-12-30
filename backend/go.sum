@@ -24,8 +24,8 @@ github.com/sneat-co/sneat-ext-contracts/media v0.1.2 h1:xskxD0M5c3yiA/GPr12he3XJ
 github.com/sneat-co/sneat-ext-contracts/media v0.1.2/go.mod h1:h9Oe1tfafplZzHu8JhDNmyHkKKiYSP77qKPH6TAFj9k=
 github.com/sneat-co/sneat-ext-contracts/trackus v0.2.0 h1:WqJGBgt7dsAoehQnVuHjEjkXwnWKoK8+EKM6aUqFM0I=
 github.com/sneat-co/sneat-ext-contracts/trackus v0.2.0/go.mod h1:VaoWKfwmBQLOTj/g+8dr7yHl75RDGhjm6Dx+oQeO2bs=
-github.com/sneat-co/sneat-go-core v0.94.4 h1:6JLKZNE/JpSZAIFBtOZYoOjMK90mLbdblAlET4rxAmc=
-github.com/sneat-co/sneat-go-core v0.94.4/go.mod h1:ewLxdn9qgnG9Jnfqkpufb02WgZ40J9XTGpw4yD4m1dw=
+github.com/sneat-co/sneat-go-core v0.94.5 h1:U39i6p/tjNBrojxtjKFwcrDjq/PhxiSXHBfQNhiQHMA=
+github.com/sneat-co/sneat-go-core v0.94.5/go.mod h1:ewLxdn9qgnG9Jnfqkpufb02WgZ40J9XTGpw4yD4m1dw=
 github.com/sneat-co/sneat-go-core/convo v0.1.0 h1:zLOU4IPwita+gSOYMskqEQ6vWaS0S1u3thNeri+3FUA=
 github.com/sneat-co/sneat-go-core/convo v0.1.0/go.mod h1:ZJi3iHBCVpGJgniiWug2kbsBajsXFkv72+Nn7uE5p7Q=
 github.com/sneat-co/sneat-go-core/convospec v0.1.3 h1:ZES65OiPETldWdnpaEllJ0cXBRfVkl/tmvNazVX6mvY=
